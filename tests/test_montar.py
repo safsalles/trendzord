@@ -109,6 +109,7 @@ def test_nome_curto_do_video():
 def test_sem_youtube_apaga_a_pagina_velha_e_esconde_a_aba(tmp_path, monkeypatch):
     monkeypatch.setattr(montar.youtube, "coletar", lambda: [["id1", "Clipe", "c", "2026-12-20T10:00:00Z", 10, 5, 1, []]])
     montar.main(tmp_path)
+    assert "youtube.html" in (tmp_path / "ideias.html").read_text(encoding="utf-8")
     assert (tmp_path / "youtube.html").exists() and '"pagina_youtube":1' in (tmp_path / "index.html").read_text(encoding="utf-8")
     monkeypatch.setattr(montar.youtube, "coletar", lambda: None)
     montar.main(tmp_path)

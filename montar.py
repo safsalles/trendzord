@@ -4,8 +4,9 @@ import json
 import os
 import re
 import sys
+from html import escape
 
-from radar import base, temas, universo, youtube
+from radar import base, ideias, temas, universo, youtube
 from radar.assuntos import montar
 from radar.periodos import resumir
 from radar.regua import GOOGLE, WIKIPEDIA
@@ -71,9 +72,10 @@ def compacto(r, videos):
 
 
 def ler_modelo(nome):
-    """Modelo da página com o estilo e o mapa, que são os mesmos nas duas."""
+    """Modelo da página com o estilo e o mapa, que são os mesmos em todas (a de ideias não tem mapa)."""
     ler = lambda n: open(n, encoding="utf-8").read()
-    return preencher(ler(nome), {"/*ESTILO*/": ler("estilo.css"), "/*MAPA*/": ler("mapa.js")})
+    m = ler(nome)
+    return preencher(m, {k: ler(f) for k, f in (("/*ESTILO*/", "estilo.css"), ("/*MAPA*/", "mapa.js")) if k in m})
 
 
 def preencher(modelo, valores):
@@ -203,6 +205,32 @@ def pagina(modelo, data, dados, assuntos, videos=(), pagina_yt=False):
     return preencher(modelo, {"/*INFO*/{}": js(info), "/*DADOS*/[]": js([compacto(r, videos) for r in linhas])})
 
 
+COR = dict(zip(temas.SUBTEMAS, (0, 4, 1, 2, 3)))  # a mesma cor de cada categoria no mapa
+
+
+def pagina_ideias(modelo, data, dados, assuntos, pagina_yt=False):
+    """Ideias de post do dia por profissão, só com as regras de radar/ideias.py."""
+    L = []
+    for r in resumir(data, assuntos, {k: fontes_de(v) for k, v in dados.items()}):
+        a = r["a"]
+        if r["hoje"] and a.get("fora") and not a["vago"] and not a["fundo"] and a["tema"] not in (temas.ADULTO, "Crimes"):
+            sb = temas.subtema(a["tema"], a["nome"], a["descricao"], a["interesses"], a["marca"])
+            L.append({**{k: a[k] for k in ("nome", "descricao", "fora", "termos", "paginas", "ligadas", "explicacao")}, "sub": sb, "pontos": sum(r["hoje"].values())})
+    secoes = []
+    for p in ideias.PERFIS:
+        blocos = []
+        for x in ideias.ideias(L, p):
+            a, link = x["assunto"], lambda u, t: f'<a href="{escape(u)}" target="_blank" rel="noopener noreferrer">{escape(t)}</a>'
+            vezes = f"{a['fora']:.1f}".removesuffix(".0").replace(".", ",") if a["fora"] < 9.95 else f"{a['fora']:.0f}"
+            texto = a["explicacao"] or (a["descricao"][:1].upper() + a["descricao"][1:]).rstrip(".") + "." * bool(a["descricao"])
+            texto = texto or (f"O Google relaciona a: {', '.join(a['ligadas'][:4])}." if a["ligadas"] else "")
+            blocos.append(f'<article class="id" style="--k:var(--c{COR[temas.GRUPO_DE[a["sub"]]]})"><div class="q"><b>{escape(a["nome"])}</b><em>{vezes}x o normal</em> · {escape(a["sub"])}<br>{escape(texto)}</div>'
+                          f'<div><h2>{escape(x["ideia"])}</h2><p>{escape(x["como"])}</p><div class="r"><span>{escape(x["formato"])}</span>{link(x["link"], x["fonte"])}{link(x["noticia"], "Ver a notícia")}</div></div></article>')
+        secoes.append(f'<section id="p-{p}">{"".join(blocos) or "<p>Nenhum assunto deste dia rendeu ideia para esta área.</p>"}</section>')
+    return preencher(modelo, {"<!--DIA-->": f"{data:%d/%m}", "<!--YT-->": '<a href="youtube.html">YouTube</a>' if pagina_yt else "",
+                              "<!--BOTOES-->": "".join(f'<button data-f="{k}">{escape(v)}</button>' for k, v in ideias.PERFIS.items()), "<!--LISTAS-->": "".join(secoes)})
+
+
 def main(saida="saida"):
     dados, assuntos = ler_base("base", "assuntos")
     if not dados:
@@ -220,6 +248,8 @@ def main(saida="saida"):
         for nome in [f"{data}.html"] + (["index.html"] if data == ultimo else []):
             with open(os.path.join(saida, nome), "w", encoding="utf-8", newline="\n") as f:
                 f.write(html)
+    with open(os.path.join(saida, "ideias.html"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(pagina_ideias(ler_modelo("modelo_ideias.html"), ultimo, dados, assuntos, bool(videos)))
     yt = os.path.join(saida, "youtube.html")
     if videos:
         with open(yt, "w", encoding="utf-8", newline="\n") as f:

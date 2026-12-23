@@ -27,6 +27,14 @@ Clicar num tema traz mais assuntos e divide o mapa em subtemas, em tons da mesma
 - **Interesses** ficam dentro das categorias: Vasco e Botafogo em Esporte; análise de dados e IA em Política e economia; filmes, séries, livros, jogos, animes, design e artes visuais em Artes. Ao abrir, cada um se divide em partes. No Vasco: elenco, ex-jogadores, técnicos, clube e jogos. Quem pertence a cada parte vem das categorias da Wikipédia, e entram também páginas que não estão entre as mais lidas do dia.
 - Termos e páginas do mesmo assunto viram uma bola só. Contam a maior busca e a página mais lida, e os pontos das duas fontes se somam.
 
+## Ideias de post
+
+A aba **Ideias** transforma os assuntos que passaram do normal em pauta para duas áreas, design gráfico e análise de dados: o que postar, como fazer, em que formato e onde achar o material.
+
+![Lista de ideias de post para design gráfico, cada uma ligada a um assunto do dia](docs/ideias.png)
+
+São regras fixas, sem inteligência artificial, em `radar/ideias.py`. O tipo do assunto (filme, marca, imposto, partida, data comemorativa e outros) define o ângulo. Entram até 10 por área, no máximo 2 do mesmo tipo e nunca a mesma ideia duas vezes no dia. Mortes, crimes e doenças ficam de fora quando o nome ou a descrição permite reconhecer.
+
 ## Limites
 
 - O Google só informa a faixa mínima de buscas ("mais de 100 mil"), não o número exato.

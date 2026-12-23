@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Trendzord: ideias de post</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/*ESTILO*/.id{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:10px 48px;padding:26px 0 28px;border-top:1px solid var(--ln)}.id .q{font-size:15px;color:var(--t2)}.id .q b{display:block;font-size:22px;line-height:1.15;font-weight:700;color:var(--tx);margin-bottom:5px}.id .q em{font-style:normal;font-weight:800;font-stretch:85%;color:var(--k)}
+.id h2{font-size:30px;line-height:1.08;font-weight:800;font-stretch:84%;text-wrap:balance}.id h2+p{margin-top:9px;font-size:17px;max-width:62ch}.id .r{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font-size:15px;color:var(--t2)}.id .r a{color:var(--tx);text-underline-offset:3px}
+@media(max-width:800px){.id{grid-template-columns:1fr;padding:22px 0 24px}.id h2{font-size:26px}}
+</style></head><body><main>
+<div class="top"><div><p class="mc">Trendzord</p><h1>O que postar<br>hoje</h1><p class="sub">Assuntos que passaram do normal em <!--DIA-->, cada um com um ângulo para a sua área.</p></div>
+<div class="ab"><a href="index.html">Hoje</a><a href="index.html#p=al">Em alta</a><a href="#" aria-current="page">Ideias</a><a href="index.html#p=s">Semana</a><!--YT--></div></div>
+<div class="fi" role="group" aria-label="Profissão"><!--BOTOES--></div>
+<!--LISTAS-->
+<footer><p>As ideias saem de regras fixas: o tipo do assunto define o ângulo, e a ordem considera quantas vezes ele passou do normal. Mortes, crimes e doenças ficam de fora quando o nome ou a descrição permite reconhecer. Confira a notícia antes de postar.</p></footer>
+</main><script>
+const P=[...document.querySelectorAll("[data-f]")],ve=f=>{P.forEach(b=>b.setAttribute("aria-pressed",b.dataset.f==f));document.querySelectorAll("section").forEach(s=>s.hidden=s.id!="p-"+f);try{history.replaceState(null,"","#"+f)}catch{}};
+P.forEach(b=>b.onclick=()=>ve(b.dataset.f));ve(P.some(b=>"#"+b.dataset.f==location.hash)?location.hash.slice(1):P[0].dataset.f);
+</script></body></html>

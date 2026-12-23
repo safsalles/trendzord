@@ -27,6 +27,14 @@ Clicking a theme brings in more topics and splits the map into subthemes, in sha
 - **Interests** sit inside the categories: Vasco and Botafogo (football clubs) under Sports; data analysis and AI under Politics and economy; films, series, books, games, anime, design and visual arts under Arts. Each one splits into parts when opened. For Vasco: squad, former players, coaches, club and matches. Membership comes from Wikipedia categories, and pages outside the day's most read list are included too.
 - Terms and pages about the same topic become a single bubble. The biggest search and the most read page count, and the points from the two sources are added.
 
+## Post ideas
+
+The **Ideias** (ideas) tab turns the topics above their normal level into content briefs for two fields, graphic design and data analysis: what to post, how to do it, in which format and where to find the material.
+
+![List of post ideas for graphic design, each one tied to a topic of the day](docs/ideias.png)
+
+These are fixed rules, with no artificial intelligence, in `radar/ideias.py`. The type of topic (movie, brand, tax, match, holiday and others) sets the angle. Up to 10 per field, at most 2 of the same type and never the same idea twice in a day. Deaths, crimes and illnesses are left out whenever the name or description makes them recognizable.
+
 ## Limitations
 
 - Google only reports the lower bound of a search range ("more than 100 thousand"), not the exact number.
