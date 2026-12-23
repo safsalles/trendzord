@@ -1,0 +1,9 @@
+amostra/
+saida/
+data/
+.venv/
+.env
+config.toml
+__pycache__/
+.pytest_cache/
+*.tmp

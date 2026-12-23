@@ -1,0 +1,28 @@
+name: Testes
+
+on:
+  push:
+    paths-ignore: ["base/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: python -m pytest -q
+      - name: Conferir a chave do YouTube (só quando acionado à mão)
+        if: github.event_name == 'workflow_dispatch'
+        run: python -m radar.youtube
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}

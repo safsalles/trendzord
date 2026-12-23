@@ -1,0 +1,325 @@
+{
+ "autor": "Claude",
+ "assuntos": [
+  {
+   "id": "natal",
+   "nome": "Natal",
+   "curto": "Natal",
+   "tema": "Datas",
+   "interesses": [],
+   "termos": [
+    "natal",
+    "christmas 2026",
+    "24 de dezembro",
+    "navidad",
+    "natal data",
+    "natal dezembro",
+    "natal dia",
+    "christmas"
+   ],
+   "paginas": [
+    "Natal"
+   ],
+   "explicacao": "",
+   "link": ""
+  },
+  {
+   "id": "superlua-dezembro-2026",
+   "nome": "Superlua na antevéspera de Natal",
+   "curto": "Superlua",
+   "tema": "Ciência",
+   "interesses": [],
+   "termos": [
+    "super lua"
+   ],
+   "paginas": [],
+   "explicacao": "A maior lua cheia de 2026 aparece na noite de 23 para 24 de dezembro.",
+   "link": "https://www.correiobraziliense.com.br/cbradar/superlua-dezembro-2026-maior-do-ano-vespera-de-natal/"
+  },
+  {
+   "id": "sergio-da-rocha-arcebispo-sp",
+   "nome": "Sérgio da Rocha, novo arcebispo de São Paulo",
+   "curto": "Novo arcebispo de SP",
+   "tema": "Religião",
+   "interesses": [],
+   "termos": [],
+   "paginas": [
+    "Sérgio da Rocha",
+    "Odilo Scherer",
+    "Arquidiocese de São Paulo",
+    "Arquidiocese de São Salvador da Bahia",
+    "Dobrada"
+   ],
+   "explicacao": "O papa Leão XIV nomeou o cardeal em 22/12 para o lugar de dom Odilo Scherer.",
+   "link": "https://agenciabrasil.ebc.com.br/geral/noticia/2026-12/papa-nomeia-cardeal-sergio-da-rocha-como-arcebispo-de-sao-paulo"
+  },
+  {
+   "id": "morte-clint-eastwood",
+   "nome": "Morte de Clint Eastwood",
+   "curto": "Clint Eastwood",
+   "tema": "Entretenimento",
+   "interesses": [
+    "Filmes"
+   ],
+   "termos": [
+    "clint eastwood",
+    "clint eastwood filmes",
+    "scott eastwood"
+   ],
+   "paginas": [
+    "Clint Eastwood"
+   ],
+   "explicacao": "O ator e diretor, vencedor de quatro Oscars, morreu em 22/12, aos 96 anos.",
+   "link": "https://agenciabrasil.ebc.com.br/internacional/noticia/2026-12/morre-aos-96-anos-clint-eastwood-ator-e-diretor-vencedor-do-oscar"
+  },
+  {
+   "id": "supercopa-saudita-2026",
+   "nome": "Al-Ahli x Al-Nassr na Supercopa Saudita",
+   "curto": "Al-Ahli x Al-Nassr",
+   "tema": "Esporte",
+   "interesses": [
+    "Futebol"
+   ],
+   "termos": [
+    "al-ahli saudi x al-nassr",
+    "al nassr",
+    "rakan khalid al-ghamdi",
+    "cr7"
+   ],
+   "paginas": [
+    "Cristiano Ronaldo"
+   ],
+   "explicacao": "O time de Cristiano Ronaldo joga a final nesta quarta, no Kuwait.",
+   "link": "https://www.otempo.com.br/sports/futebol-internacional/2026/12/23/al-ahli-x-al-nassr-onde-assistir-ao-vivo-horario-e-provaveis-escalacoes-pela-supercopa-saudita"
+  },
+  {
+   "id": "katy-perry-rio",
+   "nome": "Katy Perry no Rio",
+   "curto": "Katy Perry",
+   "tema": "Entretenimento",
+   "interesses": [],
+   "termos": [],
+   "paginas": [
+    "Katy Perry"
+   ],
+   "explicacao": "Ela gravou um show acústico no Rio, com exibição na Globo marcada para 21/12.",
+   "link": "https://www.opovo.com.br/vidaearte/2026/12/18/katy-perry-faz-show-acustico-no-rio-veja-quando-assistir.html"
+  },
+  {
+   "id": "morte-judite-sousa",
+   "nome": "Morte de Judite Sousa",
+   "curto": "Judite Sousa",
+   "tema": "Entretenimento",
+   "interesses": [],
+   "termos": [],
+   "paginas": [
+    "Judite Sousa",
+    "Judite de Sousa",
+    "Fernando Seara"
+   ],
+   "explicacao": "A jornalista portuguesa morreu aos 66 anos; o funeral foi marcado para 22/12.",
+   "link": "https://www.rtp.pt/noticias/pais/inteligente-sensivel-e-exigente-morreu-a-jornalista-judite-sousa_e1786170"
+  },
+  {
+   "id": "supercopa-italia-2026",
+   "nome": "Inter x Lazio na Supercopa da Itália",
+   "curto": "Inter x Lazio",
+   "tema": "Esporte",
+   "interesses": [
+    "Futebol"
+   ],
+   "termos": [
+    "inter x lazio",
+    "lazio",
+    "gustav isaksen",
+    "lazio fc",
+    "inter - lazio",
+    "mattia zaccagni"
+   ],
+   "paginas": [
+    "Società Sportiva Lazio",
+    "Supercopa da Itália",
+    "Football Club Internazionale Milano"
+   ],
+   "explicacao": "Os dois times decidiram o título em jogo único em 22/12, em Milão.",
+   "link": "https://www.inter.it/en/news/supercoppa-italiana-inter-lazio-22-december-2026-san-siro"
+  },
+  {
+   "id": "ipva-2027-bahia",
+   "nome": "IPVA 2027 na Bahia",
+   "curto": "IPVA Bahia",
+   "tema": "Economia",
+   "interesses": [],
+   "termos": [
+    "sefaz bahia"
+   ],
+   "paginas": [],
+   "explicacao": "A Bahia divulgou o calendário, com 15% de desconto para quem pagar em cota única até 12/02.",
+   "link": "https://www.bahianoticias.com.br/noticia/324958-sefaz-ba-divulga-calendario-do-ipva-2027-com-desconto-de-15-para-pagamento-em-cota-unica"
+  },
+  {
+   "id": "avengers-doomsday",
+   "nome": "Avengers: Doomsday",
+   "curto": "Avengers: Doomsday",
+   "tema": "Entretenimento",
+   "interesses": [
+    "Filmes"
+   ],
+   "termos": [
+    "chris hemsworth",
+    "homem de ferro",
+    "filme marvel"
+   ],
+   "paginas": [
+    "Avengers: Doomsday",
+    "Doutor Destino",
+    "Chris Hemsworth",
+    "Robert Downey Jr.",
+    "Vingadores"
+   ],
+   "explicacao": "O filme bateu o recorde de maior estreia da história dos cinemas brasileiros.",
+   "link": "https://www.omelete.com.br/filmes/vingadores-doutor-destino-estreia-historica-brasil"
+  },
+  {
+   "id": "despedida-tevez",
+   "nome": "Despedida de Carlos Tévez",
+   "curto": "Carlos Tévez",
+   "tema": "Esporte",
+   "interesses": [
+    "Futebol"
+   ],
+   "termos": [],
+   "paginas": [
+    "Carlos Tévez"
+   ],
+   "explicacao": "Ele fez o jogo de despedida em 20/12, na Bombonera, com Messi em campo.",
+   "link": "https://www.abola.pt/noticias/emocao-de-messi-e-homenagem-a-maradona-marcam-despedida-de-tevez-videos-e-fotos-2026122107124520948"
+  },
+  {
+   "id": "morte-frankie-valli",
+   "nome": "Morte de Frankie Valli",
+   "curto": "Frankie Valli",
+   "tema": "Entretenimento",
+   "interesses": [],
+   "termos": [],
+   "paginas": [
+    "Frankie Valli",
+    "The Four Seasons"
+   ],
+   "explicacao": "A voz do The Four Seasons morreu em 20/12, aos 92 anos.",
+   "link": "https://istoe.com.br/morre-frankie-valli-the-four-seasons-92-anos"
+  },
+  {
+   "id": "caso-jonbenet-ramsey",
+   "nome": "Caso JonBenét Ramsey",
+   "curto": "JonBenét Ramsey",
+   "tema": "Crimes",
+   "interesses": [],
+   "termos": [],
+   "paginas": [
+    "JonBenét Ramsey",
+    "Assassinato de JonBenét Ramsey"
+   ],
+   "explicacao": "O assassinato, sem solução, faz 30 anos neste mês, e novos testes de DNA voltaram ao noticiário.",
+   "link": "https://abc7news.com/story/how-new-dna-tech-could-solve-jonbent-ramseys-murder-case-30-years-later/20020608/"
+  },
+  {
+   "id": "alysson-aston-villa",
+   "nome": "Alysson brilha pelo Aston Villa",
+   "curto": "Alysson",
+   "tema": "Esporte",
+   "interesses": [
+    "Futebol"
+   ],
+   "termos": [],
+   "paginas": [
+    "Alysson (futebolista)"
+   ],
+   "explicacao": "O brasileiro fez os dois gols da vitória sobre o Chelsea em 21/12.",
+   "link": "https://www.cnnbrasil.com.br/esportes/futebol/futebol-internacional/futebol-ingles/com-grande-atuacao-de-alysson-aston-villa-vence-chelsea-na-premier-league/"
+  },
+  {
+   "id": "sandra-annenberg-cancer",
+   "nome": "Sandra Annenberg conta que tratou um câncer raro",
+   "curto": "Sandra Annenberg",
+   "tema": "Saúde",
+   "interesses": [],
+   "termos": [
+    "sandra annenberg"
+   ],
+   "paginas": [
+    "Sandra Annenberg"
+   ],
+   "explicacao": "Ela contou em 22/12 que operou em abril um tumor ósseo descoberto depois de uma queda.",
+   "link": "https://www.diariodepernambuco.com.br/brasil/2026/12/11732287-sandra-annenberg-revela-diagnostico-de-cancer-osseo-raro.html"
+  },
+  {
+   "id": "bolsa-familia-2027",
+   "nome": "Calendário do Bolsa Família 2027",
+   "curto": "Bolsa Família",
+   "tema": "Política e governo",
+   "interesses": [],
+   "termos": [
+    "calendário bolsa família 2027"
+   ],
+   "paginas": [],
+   "explicacao": "As datas oficiais ainda não saíram; a previsão é pagar de 18 a 29 de janeiro.",
+   "link": "https://istoedinheiro.com.br/bolsa-familia-janeiro-2027-calendario-nis"
+  },
+  {
+   "id": "the-game-awards-2026",
+   "nome": "GTA 6 no The Game Awards 2026",
+   "curto": "The Game Awards",
+   "tema": "Entretenimento",
+   "interesses": [
+    "Jogos"
+   ],
+   "termos": [
+    "the game award para jogo do ano"
+   ],
+   "paginas": [
+    "Grand Theft Auto VI"
+   ],
+   "explicacao": "GTA 6 ganhou o prêmio de jogo do ano, em 10/12.",
+   "link": "https://rollingstone.com.br/rs-gaming/the-game-awards-2026-vencedores/"
+  },
+  {
+   "id": "botafogo-pezzolano",
+   "nome": "Botafogo negocia com o técnico Paulo Pezzolano",
+   "curto": "Pezzolano no Botafogo",
+   "tema": "Esporte",
+   "interesses": [
+    "Futebol",
+    "Botafogo"
+   ],
+   "termos": [
+    "treinador"
+   ],
+   "paginas": [
+    "Botafogo de Futebol e Regatas"
+   ],
+   "explicacao": "Ele é o favorito para comandar o time em 2027, mas o clube ainda não anunciou.",
+   "link": "https://www.tupi.fm/esportes/paulo-pezzolano-no-botafogo-aval-rodrigo-caetano/"
+  },
+  {
+   "id": "calor-dezembro-2026",
+   "nome": "Onda de calor e temperatura",
+   "curto": "Onda de calor",
+   "tema": "Clima e desastres",
+   "interesses": [],
+   "termos": [
+    "alerta vermelho: onda de calor",
+    "temperatura agora",
+    "sensação térmica",
+    "metsul meteorologia",
+    "temperatura rio de janeiro",
+    "calor excessivo",
+    "temperatura porto alegre",
+    "sensacao termica hoje"
+   ],
+   "paginas": [],
+   "explicacao": "",
+   "link": ""
+  }
+ ]
+}

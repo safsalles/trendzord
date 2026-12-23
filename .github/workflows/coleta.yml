@@ -1,0 +1,56 @@
+# Completa a base do dia, monta o painel e publica a página. São duas tentativas por madrugada porque o GitHub atrasa; a segunda só busca o que faltou.
+name: Coleta diária
+
+on:
+  schedule:
+    - cron: "17 4 * * *" # 01h17 de Brasília
+    - cron: "17 8 * * *" # 05h17 de Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: base
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: github-pages
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main # sempre a base mais nova, mesmo se a execução ficou na fila ou foi repetida
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python coletar.py
+        timeout-minutes: 10 # sobra tempo para guardar o que já veio
+      - name: Guardar o que veio, mesmo se uma fonte falhou
+        if: always()
+        run: |
+          git add base
+          git diff --cached --quiet && { echo "Nada novo."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Base: $(TZ=America/Sao_Paulo date +%d/%m/%Y)"
+          git pull --rebase
+          git push
+      - name: Montar o painel
+        if: always()
+        run: python montar.py
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }} # página do YouTube e sinal ▶; nada do YouTube fica na base
+      - uses: actions/upload-pages-artifact@v3
+        if: always()
+        with:
+          path: saida/
+          retention-days: 7
+      - name: Publicar
+        if: always()
+        uses: actions/deploy-pages@v4

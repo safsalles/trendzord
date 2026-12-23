@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Trendzord: em alta no YouTube agora</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/*ESTILO*/.ln>button{grid-template-columns:122px minmax(0,1fr)}.ln em{font-size:36px;white-space:nowrap}.ln .dt{padding-left:122px}@media(max-width:700px){.ln>button{grid-template-columns:96px minmax(0,1fr)}.ln em{font-size:28px}.ln .dt{padding-left:0}}.lg{display:inline-block;margin:-22px 0 -12px -33px}.lg img{display:block;height:84px;width:auto;min-width:60px}
+</style></head><body><main>
+<div class="top"><div><p class="mc">Trendzord</p><h1>Em alta no<br>YouTube agora</h1><p class="sub" id="sub"></p></div>
+<div class="ab"><a href="index.html">Hoje</a><a href="index.html#p=s">Semana</a><a href="#" aria-current="page">YouTube</a></div></div>
+<div class="fi"><span id="gru" class="fi" style="margin:0" role="group" aria-label="Categoria"></span><label><span class="so">Meus interesses</span><select id="int"></select></label><label><span class="so">Buscar vídeo</span><input id="bus" type="search" placeholder="Vídeo ou canal"></label></div>
+<div class="fi" id="sus" role="group" aria-label="Subtema" hidden></div>
+<div id="mapa"></div><p class="pe" id="pm"></p>
+<div class="cab"><h2 id="tl"></h2><label><span class="so">Ordenar por</span><select id="ord"><option value="v">Mais vistos</option><option value="o">Ordem do YouTube</option><option value="c">Mais comentados</option><option value="r">Mais recentes</option></select></label></div>
+<div id="li"></div><button id="mais" hidden></button>
+<footer><a class="lg" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><img src="https://developers.google.com/static/youtube/images/developed-with-youtube-sentence-case-light.png" alt="Developed with YouTube"></a>
+<p>Todos os dados desta página vêm do YouTube, pelos Serviços de API do YouTube, sem cálculo nosso e sem mistura com outras fontes. As visualizações são as da hora da coleta.</p>
+<p>Ao usar esta página, você concorda com os <a href="https://www.youtube.com/t/terms">Termos de Serviço do YouTube</a>. Veja também a <a href="https://policies.google.com/privacy">Política de Privacidade do Google</a>. Esta página não pede login e não guarda nenhum dado de quem visita. <a href="https://github.com/safsalles/trendzord">Código e método no GitHub</a>.</p></footer>
+</main>
+<script>
+const I=/*INFO*/{},D=/*DADOS*/[],F=[["y","YouTube"]],UN="visualizações",ITEM=["vídeo","vídeos"],$=i=>document.getElementById(i),M=$("mapa"),GR=I.grupos;
+const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),nf=x=>x.toLocaleString("pt-BR",{maximumFractionDigits:0}),sem=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const pt=x=>{for(const[d,s]of[[1e9," bi"],[1e6," mi"],[1e3," mil"]])if(x>=d)return(x/d).toLocaleString("pt-BR",{maximumFractionDigits:x/d<10?1:0})+s;return nf(x)},dt=s=>new Date(s).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"});
+let ab=null,NO=[],LI=[],lim=40,al=null;
+const tot=d=>d.d.y,emAlta=()=>false;
+D.forEach((d,i)=>{d.o=i;d.q=sem(d.n+" "+d.h+" "+d.t)});
+/*MAPA*/
+const LK=(u,t)=>`<a href="${e(u)}" target="_blank" rel="noopener noreferrer">${e(t)}</a>`;
+const dados=d=>`<h2>${e(d.n)}</h2><p class="s">${e([...new Set([d.t,...(d.sb!=d.t?[d.sb]:[]),...(d.i||[])])].join(" · "))} · ${d.o+1}º na lista do YouTube</p><p>Canal: ${e(d.h)}</p><p><b>${nf(d.d.y)}</b> visualizações</p><p class="s">${d.m?nf(d.m)+" comentários. ":""}Publicado em ${dt(d.r)}.</p><p>${LK("https://www.youtube.com/watch?v="+d.id,"Ver no YouTube")}</p>`;
+const ORD={o:(a,b)=>a.o-b.o,v:(a,b)=>tot(b)-tot(a),c:(a,b)=>(b.m||0)-(a.m||0),r:(a,b)=>b.r.localeCompare(a.r)};
+function lista(){$("li").innerHTML=LI.slice(0,lim).map(d=>`<div class="ln"><button data-l="${d.o}" aria-expanded="${al==d.o}"><em style="color:${cor(d)}">${pt(tot(d))}</em><span><h3>${e(d.n)}</h3><p>${e(d.h)}</p></span></button>${al==d.o?`<div class="dt">${dados(d)}</div>`:""}</div>`).join("");
+ const r=LI.length-lim;$("mais").hidden=r<=0;$("mais").textContent=`Mostrar mais ${Math.min(r,60)} de ${nf(r)}`}
+function tudo(){const i=$("int").value,b=sem($("bus").value.trim()),o=$("ord").value,N=i=="*"?"seus interesses":i||su||gr||(b?`“${$("bus").value.trim()}”`:"");
+ LI=D.filter(d=>(!gr||d.g==gr)&&(!su||d.sb==su)&&(!i||(i=="*"?d.i:d.i?.includes(i)))&&(!b||d.q.includes(b))).sort(ORD[o]);NO=escolhe(LI.filter(d=>tot(d)>0),innerWidth<700?14:24,LI).sort(ORD.v);al=null;lim=40;abre(null);botoes();mapa();lista();
+ $("tl").textContent=LI.length?`${nf(LI.length)} ${LI.length==1?"vídeo":"vídeos"}${N?(b&&!i&&!gr?" com ":" de ")+N:""}`:"";
+ $("pm").textContent=LI.length?`Cada bola é um vídeo; o tamanho são as visualizações contadas pelo YouTube.${divide()?" Clique no nome de um subtema para ver só ele. O mapa traz os primeiros de cada um; todos estão na lista.":NV&&NV<LI.length?` O mapa traz os ${NV} primeiros na ordem escolhida abaixo; todos estão na lista.`:""}`:`Nenhum vídeo ${b?`com “${$("bus").value.trim()}”`:""}${i||su||gr?(b?" em ":"de ")+N:""} na lista de agora.`}
+$("sub").textContent=`Vídeos que o YouTube lista como em alta no Brasil, em ${dt(I.coleta)} às ${I.coleta.slice(11,16)}.`;
+{$("int").innerHTML=`<option value="">Meus interesses</option><option value="*">Todos os meus (${D.filter(d=>d.i).length})</option>`+I.interesses.map(i=>`<option value="${e(i)}">${e(i)} (${D.filter(d=>d.i?.includes(i)).length})</option>`).join("")}
+for(const s of["int","ord"])$(s).onchange=tudo;let es;$("bus").oninput=()=>{clearTimeout(es);es=setTimeout(tudo,180)};$("mais").onclick=()=>{lim+=60;lista()};
+tudo();
+</script></body></html>

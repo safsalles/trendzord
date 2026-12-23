@@ -1,0 +1,189 @@
+"""Monta o painel em saida/: uma página por dia da base, com os dados dentro. A mais recente também vira index.html."""
+import datetime as dt
+import json
+import os
+import re
+import sys
+
+from radar import base, temas, youtube
+from radar.assuntos import montar
+from radar.periodos import resumir
+from radar.regua import GOOGLE, WIKIPEDIA
+
+GRUPOS = {"Entretenimento": "Entretenimento", "Esporte": "Esporte", "Política e governo": "Política e economia",
+          "Economia": "Política e economia", "Mundo": "Política e economia"}
+
+
+def ler_base(pasta, revisados):
+    """{data: dados} e {data: assuntos}, com os avisos do que foi recusado."""
+    dados, assuntos = {}, {}
+    for f in sorted(os.listdir(pasta)):
+        if not re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f):
+            continue
+        data = dt.date.fromisoformat(f[:-5])
+        d = base.ler(pasta, data)
+        rev = []
+        try:
+            rev = base.ler(revisados, data).get("assuntos", [])
+        except ValueError as e:
+            print(f"AVISO {data}: arquivo revisado ilegível, usei a versão simples ({e})")
+        dados[data] = d
+        assuntos[data], avisos = montar(d, rev)
+        for a in avisos:
+            print(f"AVISO {data}: {a}")
+    return dados, assuntos
+
+
+def fontes_de(d):
+    return {f for f, c in (("g", "google"), ("w", "wikipedia")) if c in d}
+
+
+COMUNS = set("a o as os e de da do das dos em no na nos nas por para pra com um uma eu tu ele ela voce me te se que meu minha seu sua the of and".split())
+
+
+def no_youtube(a, videos):
+    """[id, título] do primeiro vídeo em alta que cita o assunto pelo nome, ou None."""
+    if a["vago"] or a["fundo"]:
+        return None
+    nomes = {temas.norm(x) for x in [*a["termos"], *a["paginas"]] if x not in temas.VAGO}
+    # uma palavra só engana ("Danilo", "Terra"): vale apenas para jogo, como Minecraft
+    minimo = 1 if "Jogos" in a["interesses"] else 2
+    nomes = {n for n in nomes if len(n) >= 5 and len(set(n.split()) - COMUNS) >= minimo}
+    for v in videos:
+        texto = f" {temas.norm(v[1])} "
+        if any(f" {n} " in texto for n in nomes) or nomes & {temas.norm(e) for e in v[7]}:
+            return [v[0], v[1]]
+    return None
+
+
+def compacto(r, videos):
+    """Só o que a página usa, sem campo vazio."""
+    a = r["a"]
+    arr = lambda p: {f: round(v, 2) for f, v in p.items()} if p else None
+    d = {"n": a["nome"], "c": a["curto"], "t": a["tema"], "g": (g := GRUPOS.get(a["tema"], "Dia a dia")), "sb": temas.subtema(g, a["tema"], a["nome"], a["descricao"], a["interesses"]), "i": a["interesses"], "d": arr(r["hoje"]), "s": arr(r["semana"]),
+         "b": a["buscas"], "a": a["acessos"], "k": a["termos"][:14], "p": a["paginas"], "e": a["explicacao"], "l": a["link"], "x": a["descricao"],
+         "r": a["ligadas"], "v": int(a["vago"]), "y": int(a["fundo"]), "o": r["selo"], "z": r["seguidos"], "m": r["dias"], "h": a.get("historico"), "hf": a.get("historico_ate"),
+         "f": round(a["fora"], 1) if "fora" in a else None, "u": no_youtube(a, videos) if r["hoje"] else None}
+    d = {k: v for k, v in d.items() if v}
+    if r["delta"] is not None:
+        d["j"] = round(r["delta"], 2)
+    return d
+
+
+def ler_modelo(nome):
+    """Modelo da página com o estilo e o mapa, que são os mesmos nas duas."""
+    ler = lambda n: open(n, encoding="utf-8").read()
+    return preencher(ler(nome), {"/*ESTILO*/": ler("estilo.css"), "/*MAPA*/": ler("mapa.js")})
+
+
+def preencher(modelo, valores):
+    for marca in valores:
+        assert modelo.count(marca) == 1, marca
+    return re.sub("|".join(map(re.escape, valores)), lambda m: valores[m[0]], modelo)
+
+
+def js(x):
+    return json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
+CATEGORIAS = {1: "Filmes", 2: "Carros", 10: "Música", 15: "Animais", 17: "Esporte", 19: "Viagem", 20: "Jogos", 22: "Pessoas e blogs", 23: "Humor",
+              24: "Entretenimento", 25: "Notícias", 26: "Dicas e estilo", 27: "Educação", 28: "Ciência e tecnologia", 30: "Filmes", 44: "Filmes"}
+
+
+# Subtemas da página do YouTube. Jogos: pelo título e pelas etiquetas do vídeo. Música: pelo título, pelo canal e pelo gênero que o próprio YouTube informa
+SUBS_YT = {"Música": ["Sertanejo e forró", "Funk", "Gospel", "Rap e trap", "Pagode e samba", "Pop e eletrônica", "K-pop e Ásia", "Outras músicas"],
+           "Jogos": ["Roblox", "Minecraft", "Free Fire", "GTA", "Fortnite", "Supercell", "Outros jogos"],
+           "Filmes": ["Filmes"], "Outros vídeos": ["Pessoas e blogs", "Entretenimento", "Humor", "Esporte", "Notícias", "Outros"]}
+_JOGOS_YT = [(s, re.compile(r, re.I)) for s, r in [
+    ("Roblox", r"roblox|blox fruits|brookhaven|brainrot|grow a garden|\bbloxd|\brivals\b"), ("Minecraft", r"minecraft|\bmine\b"), ("Free Fire", r"free ?fire|garena"),
+    ("GTA", r"\bgta|grand theft"), ("Fortnite", r"fortnite"), ("Supercell", r"clash (royale|of clans)|brawl stars|supercell"),
+]]
+_MUSICA_YT = [(s, re.compile(r, re.I)) for s, r in [
+    ("Gospel", r"gospel|louvor|\bhinos?\b|evangélic"), ("Funk", r"\bfunk\b|\bmc\b|gr6|kondzilla|mandel[ãa]o"),
+    ("Sertanejo e forró", r"sertanej|piseiro|forr[óo]|mod[ãa]o|acordeon|vaqueir"), ("Pagode e samba", r"pagode|samba"),
+]]
+_GENEROS_YT = [("Gospel", "Christian_music"), ("K-pop e Ásia", "Music_of_Asia"), ("Sertanejo e forró", "Country_music"), ("Rap e trap", "Hip_hop_music"),
+               ("Pop e eletrônica", "Electronic_music"), ("Pop e eletrônica", "Pop_music"), ("Pop e eletrônica", "Rock_music")]
+
+
+def subtema_yt(grupo, tema, titulo, canal, etiquetas, generos):
+    texto = " | ".join([titulo, canal, *etiquetas])
+    if grupo == "Jogos":
+        return next((s for t in (titulo, texto) for s, r in _JOGOS_YT if r.search(t)), "Outros jogos")
+    if grupo == "Música":
+        dito = lambda t: next((s for s, r in _MUSICA_YT if r.search(t)), None)
+        informado = next((s for s, g in _GENEROS_YT if g in generos), None)
+        return dito(f"{titulo} | {canal}") or informado or dito(texto) or "Outras músicas"
+    return grupo if grupo == "Filmes" else tema if tema in SUBS_YT[grupo] else "Outros"
+
+
+def curto(titulo):
+    """Nome que cabe na bola: sem emoji, etiqueta nem o que vem depois de barra ou parêntese."""
+    s = re.sub(r"#\S+", " ", titulo)
+    s = "".join(c for c in s if c.isalnum() or c.isspace() or c in "-–—|()[]'’&.,:!?/+")
+    partes = [x.strip(" -–—.,:/") for x in re.split(r"[|()\[\]]", s)]
+    s = next((x for x in partes if re.search(r"\w{2}", x)), "")
+    return " ".join(s.split()) or titulo
+
+
+def pagina_youtube(modelo, videos, agora):
+    """Só dados do YouTube, como ele os informa: sem somar vídeos, sem nota e sem outra fonte. A regra deles pede isso."""
+    linhas = []
+    for id_, titulo, canal, publicado, cat, vistas, comentarios, etiquetas, *generos in videos:
+        tema = CATEGORIAS.get(cat, "Outros")
+        i = temas.interesses(titulo, tema, "", etiquetas)
+        if tema in ("Jogos", "Filmes") and tema not in i:
+            i.append(tema)
+        d = {"id": id_, "n": titulo, "c": curto(titulo), "h": canal, "r": publicado, "t": tema, "g": (g := tema if tema in ("Música", "Jogos", "Filmes") else "Outros vídeos"),
+             "sb": subtema_yt(g, tema, titulo, canal, etiquetas, generos[0] if generos else []),
+             "d": {"y": vistas}, "m": comentarios, "i": i}
+        linhas.append({k: v for k, v in d.items() if v})
+    info = {"coleta": agora, "grupos": list(SUBS_YT), "subs": SUBS_YT, "interesses": temas.INTERESSES}
+    return preencher(modelo, {"/*INFO*/{}": js(info), "/*DADOS*/[]": js(linhas)})
+
+
+def pagina(modelo, data, dados, assuntos, videos=(), pagina_yt=False):
+    """HTML do dia. `videos` só é usado no dia mais recente: a regra do YouTube pede dado atual."""
+    d, datas = dados[data], sorted(dados)
+    linhas = resumir(data, assuntos, {k: fontes_de(v) for k, v in dados.items()})
+    i = datas.index(data)
+    info = {
+        "dia": str(data), "coleta": d.get("google", {}).get("coletado_em", ""), "wiki": d.get("wikipedia", {}).get("dia", ""),
+        "antes": str(datas[i - 1]) if i else "", "depois": str(datas[i + 1]) if i + 1 < len(datas) else "",
+        "falta": [n for n, c in (("Google", "google"), ("Wikipédia", "wikipedia")) if c not in d],
+        "dias": sum(data - dt.timedelta(days=7) < x <= data for x in datas), "ontem": int(any("j" in compacto(r, ()) for r in linhas)),
+        "simples": int(not any(a["revisado"] for a in assuntos[data])), "ultimo": int(i + 1 == len(datas)), "youtube": int(bool(videos)), "pagina_youtube": int(pagina_yt),
+        "interesses": temas.INTERESSES, "subs": temas.SUBTEMAS, "adulto": temas.ADULTO, "rg": GOOGLE, "rw": WIKIPEDIA,
+    }
+    return preencher(modelo, {"/*INFO*/{}": js(info), "/*DADOS*/[]": js([compacto(r, videos) for r in linhas])})
+
+
+def main(saida="saida"):
+    dados, assuntos = ler_base("base", "assuntos")
+    if not dados:
+        sys.exit("a base está vazia")
+    try:
+        videos = youtube.coletar() or []
+    except Exception as e:  # o sinal do YouTube é um extra: sem ele o painel sai do mesmo jeito
+        print(f"AVISO YouTube: {type(e).__name__}")
+        videos = []
+    modelo = ler_modelo("modelo.html")
+    os.makedirs(saida, exist_ok=True)
+    ultimo = max(dados)
+    for data in dados:
+        html = pagina(modelo, data, dados, assuntos, videos if data == ultimo else (), bool(videos))
+        for nome in [f"{data}.html"] + (["index.html"] if data == ultimo else []):
+            with open(os.path.join(saida, nome), "w", encoding="utf-8", newline="\n") as f:
+                f.write(html)
+    yt = os.path.join(saida, "youtube.html")
+    if videos:
+        with open(yt, "w", encoding="utf-8", newline="\n") as f:
+            f.write(pagina_youtube(ler_modelo("modelo_youtube.html"), videos, dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).isoformat(timespec="minutes")))
+    elif os.path.exists(yt):  # número velho do YouTube não pode ficar no ar
+        os.remove(yt)
+    com = sum(bool(no_youtube(a, videos)) for a in assuntos[ultimo])
+    print(f"{len(dados)} dia(s), último {ultimo}: {len(assuntos[ultimo])} assuntos, {com} também em alta no YouTube, {len(html) // 1024} KB")
+
+
+if __name__ == "__main__":
+    main()

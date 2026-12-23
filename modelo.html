@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Trendzord: do que o Brasil está falando</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/*ESTILO*/</style></head><body><main>
+<div class="top"><div><p class="mc">Trendzord</p><h1>Do que o Brasil<br>está falando</h1><p class="sub"><span id="sub"></span> <span class="nav" id="nav" role="group" aria-label="Mudar de dia"></span></p></div>
+<div class="ab" id="per"><button data-p="d">Hoje</button><button data-p="s">Semana</button><a href="youtube.html" id="ly">YouTube</a></div></div>
+<div id="avs"></div>
+<div class="fi"><span id="gru" class="fi" style="margin:0" role="group" aria-label="Grupo"></span><label><span class="so">Subtema</span><select id="tem"></select></label><label><span class="so">Meus interesses</span><select id="int"></select></label><label><span class="so">Buscar assunto</span><input id="bus" type="search" placeholder="Buscar assunto"></label></div>
+<div class="fi" id="sus" role="group" aria-label="Subtema" hidden></div>
+<div id="mapa"></div><p class="pe" id="pm"></p>
+<div class="cab"><h2 id="tl"></h2><label><span class="so">Ordenar por</span><select id="ord"><option value="p">Mais pontos</option><option value="j">Subindo mais</option><option value="f">Mais fora do normal</option></select></label></div>
+<div id="li"></div><button id="mais" hidden></button>
+<footer><p id="reg"></p><p>Fontes dos dados: Google Trends (<a href="https://www.google.com/trends">https://www.google.com/trends</a>) e Wikimedia Pageviews. Descrições das páginas: Wikidata e Wikipédia em português. <a href="https://github.com/safsalles/trendzord">Código e método no GitHub</a>.</p></footer>
+</main>
+<script>
+const I=/*INFO*/{},D=/*DADOS*/[],F=[["g","Google"],["w","Wikipédia"]],UN="pontos",ITEM=["assunto","assuntos"],GR=["Entretenimento","Esporte","Política e economia","Dia a dia"],$=i=>document.getElementById(i),M=$("mapa");
+const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),nf=x=>x.toLocaleString("pt-BR",{maximumFractionDigits:0}),pt=x=>x>0&&x<1?"<1":nf(x),dm=s=>s.slice(8,10)+"/"+s.slice(5,7),sem=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const H=new URLSearchParams(location.hash.slice(1));let per=H.get("p")=="s"?"s":"d",ab=null,NO=[],LI=[],lim=40,al=null;
+const tot=d=>F.reduce((a,[k])=>a+(d[per]?.[k]||0),0),at=d=>F.filter(([k])=>d[per]?.[k]);
+D.forEach(d=>d.q=sem([d.n,...(d.k||[]),...(d.p||[]),d.x||""].join(" ")));
+const emAlta=()=>per=="d";
+/*MAPA*/
+function filtra(){const t=su,i=$("int").value,b=sem($("bus").value.trim());const V=D.filter(d=>tot(d)>0&&(!gr||d.g==gr)&&(!t||d.sb==t)&&(!i||(i=="*"?d.i:d.i?.includes(i)))&&(!b||d.q.includes(b))),o=$("ord").value;
+ V.sort((a,b)=>tot(b)-tot(a));NO=escolhe(V.filter(d=>(d.t!=I.adulto||t==I.adulto)&&(!d.y||gr||i||b)),innerWidth<700?16:27,V);LI=[...V];if(o!="p")LI=LI.filter(d=>o=="f"?d.f:d.j>0).sort((a,b)=>b[o]-a[o]);return{t,i,b,V}}
+const buscas=n=>"mais de "+(n>=1e6?nf(n/1e6)+" milhões de":n>=1e3?nf(n/1e3)+" mil":nf(n))+" buscas em 24h",REDES=[["Google Notícias","https://news.google.com/search?hl=pt-BR&gl=BR&ceid=BR:pt-419&q="],["X","https://x.com/search?q="],["TikTok","https://www.tiktok.com/search?q="],["Instagram","https://www.instagram.com/explore/search/keyword/?q="],["YouTube","https://www.youtube.com/results?search_query="]];
+const LK=(u,t)=>`<a href="${e(u)}" target="_blank" rel="noopener noreferrer">${e(t)}</a>`,cap=s=>s[0].toUpperCase()+s.slice(1),selo=d=>per=="d"?({novo:"novo",subindo:"↑ subindo",caindo:"↓ caindo"}[d.o]||""):"";
+function dados(d){const s=d[per],un=s=>pt(s)+(pt(s)=="1"||pt(s)=="<1"?" ponto":" pontos"),de={g:d.b&&buscas(d.b),w:d.a&&`${nf(d.a)} acessos em ${dm(I.wiki)}`},q=encodeURIComponent(d.k?.[0]&&!d.v?d.k[0]:d.n);
+ const h=d.h,med=h&&[...h].sort((a,b)=>a-b)[h.length>>1];
+ return`<h2>${e(d.n)}</h2><p class="s">${e([...new Set([gr?d.sb:d.t,...(d.i||[])])].join(" · "))} · ${un(tot(d))}${selo(d)?" · "+selo(d):""}</p>
+ ${d.e?`<p>${e(d.e)} ${LK(d.l,new URL(d.l).hostname.replace(/^www\./,""))}</p>`:d.v?`<p>Termo vago: a busca foi só por esta palavra, e não sei a qual notícia ela se refere.</p>`:d.x?`<p>${e(cap(d.x))}.</p>`:""}
+ ${d.u&&per=="d"?`<p>▶ Também em alta no YouTube: ${LK("https://www.youtube.com/watch?v="+d.u[0],d.u[1])}</p>`:""}
+ <ul>${at(d).map(([k,f])=>`<li>${f}: <b>${pt(s[k])}</b> <span class="s">(${per=="d"?de[k]:"média por dia"})</span></li>`).join("")}</ul>
+ ${per=="s"?`<p class="s">Apareceu em ${d.m} de ${I.dias} ${I.dias>1?"dias":"dia"}.</p>`:d.z>1?`<p class="s">${d.z} dias seguidos em alta.</p>`:""}
+ ${(d.k?.length||0)+(d.p?.length||0)>1?`<p class="s">Juntei: ${e([...(d.k||[]),...(d.p||[]).map(x=>x+" (Wikipédia)")].join(", "))}.</p>`:""}${d.r?`<p class="s">O Google relaciona a: ${e(d.r.join(", "))}.</p>`:""}
+ ${h?`<figure class="gf" data-h="${h.join()}" data-f="${d.hf}">${graf(h,med,cor(d))}<figcaption>${legg(h,med,d.f,d.hf)}</figcaption></figure>`:""}
+ <p class="rd"><span class="s">Pesquisar em:</span> ${REDES.map(([n,u])=>LK(u+q,n)).join(" ")}</p>`}
+const dia=(n,t,f)=>{const x=new Date(f+"T12:00Z");x.setUTCDate(x.getUTCDate()-(t-1-n));return dm(x.toISOString())},legg=(h,m,f,z)=>`Acessos na Wikipédia, de ${dia(0,h.length,z)} a ${dia(h.length-1,h.length,z)}. Normal: ${nf(m)} por dia${f?` (último dia: ${f.toLocaleString("pt-BR")}x)`:""}.`;
+function graf(h,m,c){const X=Math.max(...h,1),x=i=>i/(h.length-1)*300,y=v=>60-v/X*56;return`<svg viewBox="0 0 300 64" preserveAspectRatio="none" role="img" aria-label="Acessos por dia"><line x1="0" x2="300" y1="${y(m)}" y2="${y(m)}" stroke="#8d8798" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><polyline points="${h.map((v,i)=>x(i).toFixed(1)+","+y(v).toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><line class="mi" y1="0" y2="62" stroke="var(--tx)" vector-effect="non-scaling-stroke" visibility="hidden"/></svg>`}
+document.addEventListener("pointermove",v=>{const s=v.target.closest?.(".gf svg");document.querySelectorAll(".gf").forEach(g=>{const c=g.querySelector("figcaption"),l=g.querySelector(".mi");if(!s||!g.contains(s)){if(g.t0){c.textContent=g.t0;g.t0=0;l.setAttribute("visibility","hidden")}return}
+ g.t0=g.t0||c.textContent;const h=g.dataset.h.split(","),r=s.getBoundingClientRect(),i=Math.max(0,Math.min(h.length-1,Math.round((v.clientX-r.left)/r.width*(h.length-1))));c.textContent=`${dia(i,h.length,g.dataset.f)}: ${nf(+h[i])} acessos`;l.setAttribute("x1",i/(h.length-1)*300);l.setAttribute("x2",i/(h.length-1)*300);l.setAttribute("visibility","visible")})});
+function lista(){$("li").innerHTML=LI.slice(0,lim).map(d=>{const i=D.indexOf(d),A=at(d),se=[A.map(([k,f])=>f+(A.length>1?" "+pt(d[per][k]):"")).join(" + "),selo(d),d.f>=1.5&&per=="d"?d.f.toLocaleString("pt-BR")+"x o normal":"",d.u&&per=="d"?"▶ em alta no YouTube":"",gr&&!su&&temSub(gr)?d.sb:""].filter(Boolean).join(" · ");
+  return`<div class="ln"><button data-l="${i}" aria-expanded="${al==i}"><em style="color:${cor(d)}">${pt(tot(d))}</em><span><h3>${e(d.n)}</h3><p>${e(d.v?"Termo vago":d.e||(d.x?cap(d.x):d.t))}</p><p class="se">${se}</p></span></button>${al==i?`<div class="dt">${dados(d)}</div>`:""}</div>`}).join("");
+ const r=LI.length-lim;$("mais").hidden=r<=0;$("mais").textContent=`Mostrar mais ${Math.min(r,60)} de ${nf(r)}`}
+function tudo(){const{t,i,b,V}=filtra(),N=i=="*"?"seus interesses":i||t||gr||(b?`“${$("bus").value.trim()}”`:"");al=null;lim=40;abre(null);
+ botoes();$("tem").value=su;$("per").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.p==per));mapa();lista();
+ $("tl").textContent=V.length?`${nf(LI.length)} ${LI.length==1?"assunto":"assuntos"}${N?" de "+N:""}`:"";if(b&&V.length)$("tl").textContent=`${nf(LI.length)} com “${$("bus").value.trim()}”`;
+ const ad=!t&&V.some(d=>d.t==I.adulto);$("pm").innerHTML=!V.length?`Nada ${b?`com “${e($("bus").value.trim())}”`:""}${N&&(i||su||gr)?(b?" em ":"de ")+e(N):""} ${per=="d"?"neste dia":"nesta semana"}.`:`${divide()?`Clique no nome de um subtema para ver só ele. O mapa traz os mais fortes de cada um; todos estão na lista abaixo.`:NV<V.length?`O mapa traz os ${NV} mais fortes; todos estão na lista abaixo.`:""}${!gr&&!i&&!b?` Páginas lidas todo dia, como YouTube ou Brasil,${ad?" e conteúdo adulto":""} ficam só na lista.`:ad&&!t?" Conteúdo adulto fica só na lista.":""}${per=="s"?` A Semana é a média por dia${I.dias<7?`, e por enquanto só tem ${I.dias} de 7 dias`:""}.`:""}`;
+ if(V.length&&!LI.length)$("li").innerHTML=`<p class="vz">${$("ord").value=="j"?(I.ontem?"Nada subiu.":"Ainda não há o dia anterior para comparar."):"Sem histórico para comparar."}</p>`;
+ const h=new URLSearchParams;if(per=="s")h.set("p","s");if(gr)h.set("g",gr);if(t)h.set("t",t);if(i)h.set("i",i);if($("ord").value!="p")h.set("o",$("ord").value);const s=h.toString();try{history.replaceState(null,"","#"+s)}catch{}document.querySelectorAll("#nav a").forEach(x=>x.hash=s)}
+$("sub").textContent=`100 pontos = o líder de um dia típico.${I.coleta?` Coletado às ${I.coleta.slice(11,16)}.`:""}`;
+{const av=[],hj=new Date().toLocaleDateString("sv-SE",{timeZone:"America/Sao_Paulo"});if(I.falta.length)av.push(`Faltou ${I.falta.join(" e ")} neste dia: os pontos contam só o que chegou.`);if(I.ultimo&&I.dia<hj)av.push(`A coleta de hoje ainda não chegou. Este é o último dia disponível.`);if(I.simples)av.push("Agrupamento e explicações automáticos neste dia, sem revisão.");$("avs").innerHTML=av.map(x=>`<p class="av">${e(x)}</p>`).join("")}
+$("nav").innerHTML=(I.antes?`<a href="${I.antes}.html" aria-label="Dia anterior">‹</a>`:'<span aria-hidden="true">‹</span>')+`<b>${dm(I.dia)}</b>`+(I.depois?`<a href="${I.depois}.html" aria-label="Dia seguinte">›</a>`:'<span aria-hidden="true">›</span>');
+{const c={};D.forEach(d=>c[d.sb]=(c[d.sb]||0)+1);$("tem").innerHTML='<option value="">Subtemas</option>'+GR.map(g=>`<optgroup label="${e(g)}">${subs(g).filter(s=>c[s]).map(s=>`<option value="${e(s)}">${e(s)} (${c[s]})</option>`).join("")}</optgroup>`).join("");const n=i=>D.filter(d=>d.i?.includes(i)).length;$("int").innerHTML=`<option value="">Meus interesses</option><option value="*">Todos os meus (${D.filter(d=>d.i).length})</option>`+I.interesses.map(i=>`<option value="${e(i)}">${e(i)} (${n(i)})</option>`).join("");
+ for(const[k,s]of[["i","int"],["o","ord"]])if(H.get(k)){$(s).value=H.get(k);if(!$(s).value)$(s).selectedIndex=0}}
+$("ly").hidden=!I.pagina_youtube;$("reg").textContent=`100 pontos no Google = ${nf(I.rg)} buscas; na Wikipédia = ${nf(I.rw)} acessos. É o que o líder de um dia típico alcança, por isso um assunto muito forte passa de 100 e os dias podem ser comparados. O Google só informa a faixa mínima de buscas.`;
+$("per").onclick=v=>{const b=v.target.closest("[data-p]");if(b){per=b.dataset.p;tudo()}};for(const s of["int","ord"])$(s).onchange=tudo;const doSub=s=>{su=s;gr=GR.find(g=>subs(g).includes(s))||"";if(!gr)su=""};$("tem").onchange=()=>{doSub($("tem").value);tudo()};let es;$("bus").oninput=()=>{clearTimeout(es);es=setTimeout(tudo,180)};$("mais").onclick=()=>{lim+=60;lista()};
+if(H.get("t"))doSub(H.get("t"));else if(GR.includes(H.get("g")))gr=H.get("g");tudo();
+</script></body></html>
