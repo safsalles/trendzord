@@ -30,3 +30,4 @@ main{max-width:1380px;margin:0 auto;padding:30px 32px 48px}p,h1,h2,h3,figure{mar
 .so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:900px){#li{grid-template-columns:1fr}}
 @media(max-width:700px){main{padding:22px 16px 36px}#cx{position:fixed;left:10px!important;right:10px;bottom:10px;top:auto!important;width:auto;max-height:72vh;overflow:auto}.fi label{flex:1 1 44%}.fi select,.fi input{width:100%;font-size:16px}.fi select{padding:0 32px 0 14px;background-position:right 13px center}.fi label:last-child{flex:1 1 44%;max-width:none}.ln>button{grid-template-columns:78px minmax(0,1fr)}.ln em{font-size:38px}.ln .dt{padding-left:0}.ab>*{padding:0 17px}}
+#lf{margin-left:8px;border:0;border-radius:99px;padding:8px 16px;background:#fff;color:#111;font:inherit;font-weight:600;cursor:pointer}

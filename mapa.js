@@ -1,4 +1,4 @@
-// Mapa de bolas, usado pelas duas páginas. A página define I, D, UN, ITEM, GR, M, nf, ab, NO, al, tot, pt, e, emAlta(), dados(), lista() e tudo().
+// Mapa de bolas, usado pelas duas páginas. A página define I, D, UN, ITEM, GR, M, nf, ab, NO, al, tot, pt, e, emAlta(), acha(), dados(), lista() e tudo().
 const RG=document.createElement("b");RG.id="regua";document.body.append(RG);
 let LARG={};const larg=w=>LARG[w]??=(RG.textContent=w,RG.offsetWidth/100);
 // divide o nome em linhas e acha a maior letra que cabe no círculo; se ficar miúda demais, corta o fim do nome
@@ -52,9 +52,13 @@ function abre(i){ab=i;$("cx")?.remove();document.querySelectorAll(".b").forEach(
  const t=new DOMMatrix(n.style.transform),R=n.offsetWidth,W=M.clientWidth;let x=t.e+R+12;if(x+350>W)x=t.e-362;if(x<0)x=Math.max(0,Math.min(W-350,t.e+R/2-175));c.style.left=x+"px";c.style.top=Math.max(0,Math.min(M.clientHeight-c.offsetHeight,t.f+R/2-c.offsetHeight/2))+"px";$("fx").onclick=()=>{abre(null);n.focus()}}
 // grupos como botões, com a cor de cada um
 const botoes=()=>{const S=su?subs(gr).filter(s=>D.some(d=>d.g==gr&&d.sb==s)):[];$("sus").hidden=!S.length;$("sus").innerHTML=S.length?`<button data-s="">‹ Todos os subtemas</button>`+S.map(s=>`<button data-s="${e(s)}" aria-pressed="${su==s}"><i style="background:${tom(gr,s)}"></i>${e(s)}</button>`).join(""):"";$("gru").innerHTML=["",...GR].filter(g=>!g||D.some(d=>d.g==g)).map(g=>`<button data-g="${e(g)}" aria-pressed="${gr==g}">${g?`<i style="background:var(--c${GR.indexOf(g)})"></i>${e(g)}`:"Tudo"}</button>`).join("")};
+// a escolha mais recente manda: se ela e um filtro antigo juntos não dão nada, o antigo é desligado
+const limpa=()=>{gr=su="";$("int").value="";$("bus").value=""};
+const troca=novo=>{if(novo=="int"){if($("int").value&&!acha().length)$("bus").value="";if($("int").value&&!acha().length)gr=su=""}else{if(!acha().length)$("bus").value="";if(!acha().length)$("int").value=""}tudo()};
 document.onclick=v=>{const b=v.target.closest(".b"),l=v.target.closest("[data-l]"),g=v.target.closest("[data-g]"),s=v.target.closest("[data-s]");if(b)abre(ab==+b.dataset.i?null:+b.dataset.i);else if(!v.target.closest("#cx")&&ab!=null)abre(null);
- if(s){su=s.dataset.s;tudo();if(M.getBoundingClientRect().top<0)$("gru").scrollIntoView();(document.querySelector(`#sus [data-s="${su}"]`)||document.querySelector(`[data-g="${gr}"]`))?.focus({preventScroll:true})}
- if(g){gr=g.dataset.g;su="";tudo();document.querySelector(`[data-g="${gr}"]`)?.focus({preventScroll:true})}
+ if(v.target.closest("#lf")){limpa();tudo();document.querySelector('[data-g=""]')?.focus({preventScroll:true})}
+ if(s){su=s.dataset.s;troca("tema");if(M.getBoundingClientRect().top<0)$("gru").scrollIntoView();(document.querySelector(`#sus [data-s="${su}"]`)||document.querySelector(`[data-g="${gr}"]`))?.focus({preventScroll:true})}
+ if(g){if(g.dataset.g){gr=g.dataset.g;su="";troca("tema")}else{limpa();tudo()}document.querySelector(`[data-g="${gr}"]`)?.focus({preventScroll:true})}
  if(l){const i=+l.dataset.l;al=al==i?null:i;lista();document.querySelector(`[data-l="${i}"]`)?.focus({preventScroll:true})}};
 document.onkeydown=v=>{if(v.key=="Escape"&&ab!=null){const n=nos["b"+ab];abre(null);n?.focus()}};
 const parado=f=>{M.classList.add("ja");f();M.offsetWidth;M.classList.remove("ja")};let lw=innerWidth;onresize=()=>{if(innerWidth!=lw){lw=innerWidth;parado(tudo)}};

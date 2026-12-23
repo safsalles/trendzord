@@ -27,12 +27,13 @@ const dados=d=>`<h2>${e(d.n)}</h2><p class="s">${e([...new Set([d.t,...(d.sb!=d.
 const ORD={o:(a,b)=>a.o-b.o,v:(a,b)=>tot(b)-tot(a),c:(a,b)=>(b.m||0)-(a.m||0),r:(a,b)=>b.r.localeCompare(a.r)};
 function lista(){$("li").innerHTML=LI.slice(0,lim).map(d=>`<div class="ln"><button data-l="${d.o}" aria-expanded="${al==d.o}"><em style="color:${cor(d)}">${pt(tot(d))}</em><span><h3>${e(d.n)}</h3><p>${e(d.h)}</p></span></button>${al==d.o?`<div class="dt">${dados(d)}</div>`:""}</div>`).join("");
  const r=LI.length-lim;$("mais").hidden=r<=0;$("mais").textContent=`Mostrar mais ${Math.min(r,60)} de ${nf(r)}`}
+const acha=()=>{const i=$("int").value,b=sem($("bus").value.trim());return D.filter(d=>(!gr||d.g==gr)&&(!su||d.sb==su)&&(!i||(i=="*"?d.i:d.i?.includes(i)))&&(!b||d.q.includes(b)))};
 function tudo(){const i=$("int").value,b=sem($("bus").value.trim()),o=$("ord").value,N=i=="*"?"seus interesses":i||su||gr||(b?`“${$("bus").value.trim()}”`:"");
- LI=D.filter(d=>(!gr||d.g==gr)&&(!su||d.sb==su)&&(!i||(i=="*"?d.i:d.i?.includes(i)))&&(!b||d.q.includes(b))).sort(ORD[o]);NO=escolhe(LI.filter(d=>tot(d)>0),innerWidth<700?14:24,LI).sort(ORD.v);al=null;lim=40;abre(null);botoes();mapa();lista();
+ LI=acha().sort(ORD[o]);NO=escolhe(LI.filter(d=>tot(d)>0),innerWidth<700?14:24,LI).sort(ORD.v);al=null;lim=40;abre(null);botoes();mapa();lista();
  $("tl").textContent=LI.length?`${nf(LI.length)} ${LI.length==1?"vídeo":"vídeos"}${N?(b&&!i&&!gr?" com ":" de ")+N:""}`:"";
- $("pm").textContent=LI.length?`Cada bola é um vídeo; o tamanho são as visualizações contadas pelo YouTube.${divide()?" Clique no nome de um subtema para ver só ele. O mapa traz os primeiros de cada um; todos estão na lista.":NV&&NV<LI.length?` O mapa traz os ${NV} primeiros na ordem escolhida abaixo; todos estão na lista.`:""}`:`Nenhum vídeo ${b?`com “${$("bus").value.trim()}”`:""}${i||su||gr?(b?" em ":"de ")+N:""} na lista de agora.`}
+ $("pm").innerHTML=LI.length?`Cada bola é um vídeo; o tamanho são as visualizações contadas pelo YouTube.${divide()?" Clique no nome de um subtema para ver só ele. O mapa traz os primeiros de cada um; todos estão na lista.":NV&&NV<LI.length?` O mapa traz os ${NV} primeiros na ordem escolhida abaixo; todos estão na lista.`:""}`:`Nenhum vídeo ${b?`com “${e($("bus").value.trim())}”`:""}${i||su||gr?(b?" em ":"de ")+e(N):""} na lista de agora. <button id="lf">Limpar filtros</button>`}
 $("sub").textContent=`Vídeos que o YouTube lista como em alta no Brasil, em ${dt(I.coleta)} às ${I.coleta.slice(11,16)}.`;
 {$("int").innerHTML=`<option value="">Meus interesses</option><option value="*">Todos os meus (${D.filter(d=>d.i).length})</option>`+I.interesses.map(i=>`<option value="${e(i)}">${e(i)} (${D.filter(d=>d.i?.includes(i)).length})</option>`).join("")}
-for(const s of["int","ord"])$(s).onchange=tudo;let es;$("bus").oninput=()=>{clearTimeout(es);es=setTimeout(tudo,180)};$("mais").onclick=()=>{lim+=60;lista()};
+$("int").onchange=()=>troca("int");$("ord").onchange=tudo;let es;$("bus").oninput=()=>{clearTimeout(es);es=setTimeout(tudo,180)};$("mais").onclick=()=>{lim+=60;lista()};
 tudo();
 </script></body></html>
