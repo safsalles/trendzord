@@ -40,6 +40,7 @@ Ao lado ficam duas listas, com até 12 assuntos cada: os que mais passaram do no
 ## Limites
 
 - O Google só informa a faixa mínima de buscas ("mais de 100 mil"), não o número exato.
+- Às vezes a busca em alta é uma palavra solta, como "débito", e o Google não diz a qual notícia ela se refere. As mais comuns estão numa lista em `radar/temas.py`: ficam guardadas na base, mas não aparecem na página, a menos que a revisão do dia dê nome ao assunto.
 - Os dois valores da régua saíram de uma amostra de dias de 2026 e estão fixos em `radar/regua.py`. Serão recalculados quando a base tiver 30 dias.
 - A base começou em 23/12/2026. Até completar 7 dias, a Semana usa os que tem e diz quantos são.
 - Um assunto cujo normal fica abaixo de 100 acessos na Wikipédia (ou o equivalente, cerca de 1.000 buscas) é comparado com esse piso, para algo pequeno não parecer explosão. Por isso uma busca pequena com alta de 1.000% aparece com menos de 11x.

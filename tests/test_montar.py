@@ -100,6 +100,18 @@ def test_pagina_do_youtube_mostra_o_numero_original_e_nada_de_outra_fonte():
     assert "/*" not in html.split("const I=")[1][:20]
 
 
+def test_palavra_solta_fica_fora_da_pagina_ate_a_revisao_dar_nome(tmp_path):
+    dados, assuntos = montar.ler_base("base", "assuntos")
+    dia = min(dados)
+    vagos = {a["nome"] for a in assuntos[dia] if a["vago"]}
+    assert "Dinheiro" in vagos and not vagos & set(abrir(montar.pagina(modelo(), dia, dados, assuntos))[1])
+    revisao = {"autor": "teste", "assuntos": [{"id": "x", "nome": "Notícia do dinheiro", "tema": "Economia", "termos": ["dinheiro"], "paginas": []}]}
+    (tmp_path / f"{dia}.json").write_text(json.dumps(revisao), encoding="utf8")
+    _, com = montar.ler_base("base", str(tmp_path))
+    d = abrir(montar.pagina(modelo(), dia, dados, com))[1]
+    assert "Dinheiro" not in d and "Notícia do dinheiro" in d
+
+
 def test_nome_curto_do_video():
     assert montar.curto("🔥 Clamo Jesus 🙏 #gospel") == "Clamo Jesus"
     assert montar.curto("[AO VIVO] ...") == "AO VIVO"

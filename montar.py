@@ -63,7 +63,7 @@ def compacto(r, videos):
     d = {"n": a["nome"], "c": a["curto"], "t": a["tema"], "g": temas.GRUPO_DE[sb], "sb": sb, "i": {i: universo.bloco(i, a["marca"], a["nome"], a["descricao"]) for i in partes},
          "d": arr(r["hoje"]), "s": arr(r["semana"]), "ex": int(bool(a["extra"])), "md": round(a["normal"]) if "normal" in a else None, "su": a["subiu"],
          "b": a["buscas"], "a": a["acessos"], "k": a["termos"][:14], "p": a["paginas"], "e": a["explicacao"], "l": a["link"], "x": a["descricao"],
-         "r": a["ligadas"], "v": int(a["vago"]), "y": int(a["fundo"]), "o": r["selo"], "z": r["seguidos"], "m": r["dias"], "h": a.get("historico"), "hf": a.get("historico_ate"),
+         "r": a["ligadas"], "y": int(a["fundo"]), "o": r["selo"], "z": r["seguidos"], "m": r["dias"], "h": a.get("historico"), "hf": a.get("historico_ate"),
          "f": round(a["fora"], 1) if "fora" in a else None, "u": no_youtube(a, videos) if r["hoje"] else None}
     d = {k: v for k, v in d.items() if v}
     if r["delta"] is not None:
@@ -192,7 +192,8 @@ def pagina_youtube(modelo, videos, agora):
 def pagina(modelo, data, dados, assuntos, videos=(), pagina_yt=False):
     """HTML do dia. `videos` só é usado no dia mais recente: a regra do YouTube pede dado atual."""
     d, datas = dados[data], sorted(dados)
-    linhas = resumir(data, assuntos, {k: fontes_de(v) for k, v in dados.items()})
+    # busca de uma palavra solta ("débito") não diz qual é a notícia: fica na base, fora da página
+    linhas = [r for r in resumir(data, assuntos, {k: fontes_de(v) for k, v in dados.items()}) if not r["a"]["vago"]]
     i = datas.index(data)
     info = {
         "dia": str(data), "coleta": d.get("google", {}).get("coletado_em", ""), "wiki": d.get("wikipedia", {}).get("dia", ""),

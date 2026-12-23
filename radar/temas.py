@@ -49,7 +49,7 @@ _PROFISSOES = [(i, re.compile(r"^.{0,6}\b(" + r + r")", re.I)) for i, r in [
 ]]
 INTERESSES = ["Futebol"] + [i for i, _ in _INTERESSES]
 
-# Palavras soltas que não dizem qual é a notícia: aparecem como "termo vago"
+# Palavras soltas que não dizem qual é a notícia: ficam na base, mas não aparecem na página
 VAGO = set("""igreja;lancha;árvore;muro;casa;estátua;juiz;pagamento;vida útil;praia;parto;condenado;ministro;trabalho;galinha;casamento;
 motorista;pegadinha;débito;energia elétrica;água;polícia;educação;graduação;pulmão;galho;guaxinim;urso polar;ferias;férias;recesso;liquidação;
 devedor;justiça;churrasqueira;vizinho;passageiro;acidente;clube;minissérie;série de televisão;suspense;ficção científica;jogo eletrônico;

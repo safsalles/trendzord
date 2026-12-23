@@ -40,6 +40,7 @@ Next to them are two lists with up to 12 topics each: those furthest above norma
 ## Limitations
 
 - Google only reports the lower bound of a search range ("more than 100 thousand"), not the exact number.
+- Sometimes the rising search is a single loose word, such as "débito" (debit), and Google does not say which news it refers to. The most common ones are listed in `radar/temas.py`: they are stored in the dataset but do not appear on the page, unless the daily review names the topic.
 - The two scale values came from a sample of days in 2026 and are fixed in `radar/regua.py`. They will be recalculated once the dataset has 30 days.
 - The dataset started on 23/12/2026 (day/month). Until it has 7 days, Week uses the days available and says how many there are.
 - A topic whose normal level is below 100 Wikipedia views (or the equivalent, about 1,000 searches) is compared with that floor, so that something small does not look like an explosion. That is why a small search with 1,000% growth shows less than 11x.
