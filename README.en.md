@@ -39,6 +39,8 @@ Clicking a theme brings in more topics and splits the map into subthemes, in sha
 
 The dashboard also has a YouTube-only page, with the videos trending right now and their original view counts. The API rules do not allow mixing these numbers with other sources, creating a score or storing them for more than 30 days. So YouTube adds no points and is not stored in the dataset; on the main map, the ▶ sign only tells you the topic is trending there too.
 
+It uses the same categories as the dashboard. Music opens by genre and Games by title. The trending list YouTube provides covers music, movies and games, so Sports and Politics and economy usually have no videos, and a category without videos is hidden.
+
 ## How it works
 
 ```

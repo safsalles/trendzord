@@ -90,10 +90,20 @@ CATEGORIAS = {1: "Filmes", 2: "Carros", 10: "Música", 15: "Animais", 17: "Espor
               24: "Entretenimento", 25: "Notícias", 26: "Dicas e estilo", 27: "Educação", 28: "Ciência e tecnologia", 30: "Filmes", 44: "Filmes"}
 
 
-# Subtemas da página do YouTube. Jogos: pelo título e pelas etiquetas do vídeo. Música: pelo título, pelo canal e pelo gênero que o próprio YouTube informa
-SUBS_YT = {"Música": ["Sertanejo e forró", "Funk", "Gospel", "Rap e trap", "Pagode e samba", "Pop e eletrônica", "K-pop e Ásia", "Outras músicas"],
-           "Jogos": ["Roblox", "Minecraft", "Free Fire", "GTA", "Fortnite", "Supercell", "Outros jogos"],
-           "Filmes": ["Filmes"], "Outros vídeos": ["Pessoas e blogs", "Entretenimento", "Humor", "Esporte", "Notícias", "Outros"]}
+# Página do YouTube: as mesmas categorias do painel. Música abre por gênero e Jogos por jogo
+SUBS_YT = {"Entretenimento": ["Música", "Humor", "Outros vídeos"],
+           "Artes": temas.SUBTEMAS["Artes"],
+           "Esporte": ["Futebol", "Vasco", "Botafogo", "Outros esportes"],
+           "Política e economia": ["Notícias", "Análise de dados e IA"],
+           "Dia a dia": ["Pessoas e blogs", "Educação e ciência", "Dicas e estilo", "Animais", "Carros e viagem", "Outros assuntos"]}
+BLOCOS_YT = {"Música": ["Sertanejo e forró", "Funk", "Gospel", "Rap e trap", "Pagode e samba", "Pop e eletrônica", "K-pop e Ásia", "Outras músicas"],
+             "Jogos": ["Roblox", "Minecraft", "Free Fire", "GTA", "Fortnite", "Supercell", "Outros jogos"]}
+GRUPO_YT = {s: g for g, v in SUBS_YT.items() for s in v}
+_DA_CATEGORIA_YT = {"Entretenimento": "Outros vídeos", "Educação": "Educação e ciência", "Ciência e tecnologia": "Educação e ciência", "Carros": "Carros e viagem", "Viagem": "Carros e viagem"}
+_SERIE_YT = re.compile(r"\b(temporada|season)\b", re.I)
+_TRAILER_YT = re.compile(r"\b(trailer|teaser)\b", re.I)
+_GAMER_YT = re.compile(r"\b(games?|gamer|gameplay|fnaf|beamng|vr)\b", re.I)
+_CLIPE_YT = re.compile(r"\b(clipe|lyrics?|letra|official (music )?video)\b", re.I)
 _JOGOS_YT = [(s, re.compile(r, re.I)) for s, r in [
     ("Roblox", r"roblox|blox fruits|brookhaven|brainrot|grow a garden|\bbloxd|\brivals\b"), ("Minecraft", r"minecraft|\bmine\b"), ("Free Fire", r"free ?fire|garena"),
     ("GTA", r"\bgta|grand theft"), ("Fortnite", r"fortnite"), ("Supercell", r"clash (royale|of clans)|brawl stars|supercell"),
@@ -106,15 +116,52 @@ _GENEROS_YT = [("Gospel", "Christian_music"), ("K-pop e Ásia", "Music_of_Asia")
                ("Pop e eletrônica", "Electronic_music"), ("Pop e eletrônica", "Pop_music"), ("Pop e eletrônica", "Rock_music")]
 
 
-def subtema_yt(grupo, tema, titulo, canal, etiquetas, generos):
+def parte_yt(sub, titulo, canal, etiquetas, generos):
+    """Gênero da música (título, canal e o que o YouTube informa) ou nome do jogo (título e etiquetas)."""
     texto = " | ".join([titulo, canal, *etiquetas])
-    if grupo == "Jogos":
+    if sub == "Jogos":
         return next((s for t in (titulo, texto) for s, r in _JOGOS_YT if r.search(t)), "Outros jogos")
-    if grupo == "Música":
-        dito = lambda t: next((s for s, r in _MUSICA_YT if r.search(t)), None)
-        informado = next((s for s, g in _GENEROS_YT if g in generos), None)
-        return dito(f"{titulo} | {canal}") or informado or dito(texto) or "Outras músicas"
-    return grupo if grupo == "Filmes" else tema if tema in SUBS_YT[grupo] else "Outros"
+    dito = lambda t: next((s for s, r in _MUSICA_YT if r.search(t)), None)
+    informado = next((s for s, g in _GENEROS_YT if g in generos), None)
+    return dito(f"{titulo} | {canal}") or informado or dito(texto) or "Outras músicas"
+
+
+def subtema_yt(tema, titulo, canal, generos):
+    """Vale a categoria do YouTube. "Pessoas e blogs" e outras amplas são o padrão de quem publica: aí contam o título e os tópicos do YouTube."""
+    nome, i = f"{titulo} | {canal}", temas.interesses(titulo, "Esporte" if tema == "Esporte" else "")
+    time = next((x for x in ("Vasco", "Botafogo") if x in i), None)
+    if tema in ("Música", "Jogos"):
+        return tema
+    if tema == "Filmes":
+        return "Animes e mangás" if "Animes e mangás" in i or "crunchyroll" in nome.lower() else "Séries" if "Séries" in i or _SERIE_YT.search(titulo) else "Filmes"
+    if tema == "Esporte":
+        return time or ("Futebol" if "Futebol" in i else "Outros esportes")
+    if tema == "Notícias":
+        return time or ("Análise de dados e IA" if "Análise de dados e IA" in i else "Notícias")
+    jogo = any("game" in g for g in generos)
+    if any(r.search(titulo) for _, r in _JOGOS_YT):
+        return "Jogos"
+    if not jogo and any("Music" in g or g.endswith("_music") for g in generos):
+        return "Música"
+    if "Animes e mangás" in i:
+        return "Animes e mangás"
+    if "Filmes" in i:
+        return "Filmes"
+    if not jogo and _TRAILER_YT.search(titulo):
+        return "Séries" if _SERIE_YT.search(titulo) else "Filmes"
+    if jogo or "Jogos" in i:
+        return "Jogos"
+    if time or "Association_football" in generos:
+        return time or "Futebol"
+    achado = next((x for x in ("Séries", "Livros", "Design", "Artes visuais", "Análise de dados e IA") if x in i), None)
+    if achado:
+        return achado
+    if _GAMER_YT.search(nome):
+        return "Jogos"
+    if _CLIPE_YT.search(titulo) or any(r.search(nome) for _, r in _MUSICA_YT):
+        return "Música"
+    s = _DA_CATEGORIA_YT.get(tema, tema)
+    return s if s in GRUPO_YT else "Outros assuntos"
 
 
 def curto(titulo):
@@ -131,14 +178,12 @@ def pagina_youtube(modelo, videos, agora):
     linhas = []
     for id_, titulo, canal, publicado, cat, vistas, comentarios, etiquetas, *generos in videos:
         tema = CATEGORIAS.get(cat, "Outros")
-        i = temas.interesses(titulo, tema, "", etiquetas)
-        if tema in ("Jogos", "Filmes") and tema not in i:
-            i.append(tema)
-        d = {"id": id_, "n": titulo, "c": curto(titulo), "h": canal, "r": publicado, "t": tema, "g": (g := tema if tema in ("Música", "Jogos", "Filmes") else "Outros vídeos"),
-             "sb": subtema_yt(g, tema, titulo, canal, etiquetas, generos[0] if generos else []),
-             "d": {"y": vistas}, "m": comentarios, "i": i}
+        generos = generos[0] if generos else []
+        sb = subtema_yt(tema, titulo, canal, generos)
+        d = {"id": id_, "n": titulo, "c": curto(titulo), "h": canal, "r": publicado, "t": tema, "g": GRUPO_YT[sb], "sb": sb,
+             "i": {sb: parte_yt(sb, titulo, canal, etiquetas, generos)} if sb in BLOCOS_YT else None, "d": {"y": vistas}, "m": comentarios}
         linhas.append({k: v for k, v in d.items() if v})
-    info = {"coleta": agora, "grupos": list(SUBS_YT), "subs": SUBS_YT, "interesses": temas.INTERESSES}
+    info = {"coleta": agora, "grupos": list(SUBS_YT), "subs": SUBS_YT, "blocos": BLOCOS_YT}
     return preencher(modelo, {"/*INFO*/{}": js(info), "/*DADOS*/[]": js(linhas)})
 
 

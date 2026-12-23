@@ -16,7 +16,7 @@ const nos={};
 // com um grupo aberto, o mapa se divide: cada subtema vira um bloco, no seu tom
 const subs=g=>I.subs[g]||[],temSub=g=>new Set(D.filter(d=>d.g==g).map(d=>d.sb)).size>1;let gr="",su="",CT={},NV=0;
 // um subtema que tem partes (Vasco: elenco, técnicos, ex-jogadores) também se divide quando é aberto
-let pa="";const partes=()=>I.blocos?.[su]||null,chave=d=>partes()?d.i[su]:d.sb,CI=g=>GR.length>4?[0,4,1,2,3][GR.indexOf(g)]:GR.indexOf(g),iv=()=>$("int")?.value||"";
+let pa="";const partes=()=>I.blocos?.[su]||null,chave=d=>partes()?d.i[su]:d.sb,CI=g=>GR.length>4?[0,4,1,2,3][GR.indexOf(g)]:GR.indexOf(g);
 const tom=s=>{const B=partes();return`var(--c${CI(gr)}-${B?Math.max(B.indexOf(s),0):/outr[oa]s/i.test(s)||!subs(gr).includes(s)?7:subs(gr).indexOf(s)})`},cor=d=>gr&&(partes()||temSub(gr))?tom(chave(d)):`var(--c${CI(d.g)})`;
 const divide=()=>gr&&(partes()?!pa:!su)&&new Set(NO.map(chave)).size>1;
 // quem vai para o mapa: os n mais fortes; com um grupo aberto entra bem mais gente, e o mapa cresce para baixo
@@ -54,15 +54,17 @@ function abre(i){ab=i;$("cx")?.remove();document.querySelectorAll(".b").forEach(
  const t=new DOMMatrix(n.style.transform),R=n.offsetWidth,W=M.clientWidth;let x=t.e+R+12;if(x+350>W)x=t.e-362;if(x<0)x=Math.max(0,Math.min(W-350,t.e+R/2-175));c.style.left=x+"px";c.style.top=Math.max(0,Math.min(M.clientHeight-c.offsetHeight,t.f+R/2-c.offsetHeight/2))+"px";$("fx").onclick=()=>{abre(null);n.focus()}}
 // grupos como botões, com a cor de cada um
 const botoes=()=>{const B=pa?partes():null,k=B?"a":"s",S=B?B.filter(s=>D.some(d=>d.i?.[su]==s&&tot(d)>0)):su?subs(gr).filter(s=>D.some(d=>d.g==gr&&d.sb==s)):[];$("sus").hidden=!S.length;$("sus").innerHTML=S.length?`<button data-${k}="">‹ ${B?`Tudo de ${e(su)}`:"Todos os subtemas"}</button>`+S.map(s=>`<button data-${k}="${e(s)}" aria-pressed="${(B?pa:su)==s}"><i style="background:${tom(s)}"></i>${e(s)}</button>`).join(""):"";$("gru").innerHTML=["",...GR].filter(g=>!g||D.some(d=>d.g==g)).map(g=>`<button data-g="${e(g)}" aria-pressed="${gr==g}">${g?`<i style="background:var(--c${CI(g)})"></i>${e(g)}`:"Tudo"}</button>`).join("")};
+// abre um subtema direto, pelo menu ou pelo endereço
+const doSub=s=>{su=s;pa="";gr=GR.find(g=>subs(g).includes(s))||"";if(!gr)su=""};
+const menuSub=()=>{const c={};D.forEach(d=>c[d.sb]=(c[d.sb]||0)+1);for(const s in I.blocos)c[s]=D.filter(d=>d.i?.[s]).length;$("tem").innerHTML='<option value="">Subtemas</option>'+GR.map(g=>`<optgroup label="${e(g)}">${subs(g).filter(s=>c[s]).map(s=>`<option value="${e(s)}">${e(s)} (${c[s]})</option>`).join("")}</optgroup>`).join("");};
 // a escolha mais recente manda: se ela e um filtro antigo juntos não dão nada, o antigo é desligado
-const limpa=()=>{gr=su=pa="";if($("int"))$("int").value="";$("bus").value=""};
-const ajusta=novo=>{if(novo=="int"){if($("int").value&&!acha().length)$("bus").value="";if($("int").value&&!acha().length)gr=su=""}else{if(!acha().length)$("bus").value="";if(!acha().length&&$("int"))$("int").value=""}};
-const troca=novo=>{ajusta(novo);tudo()};
+const limpa=()=>{gr=su=pa="";$("bus").value=""};
+const ajusta=()=>{if(!acha().length)$("bus").value=""},troca=()=>{ajusta();tudo()};
 document.onclick=v=>{const b=v.target.closest(".b"),l=v.target.closest("[data-l]"),g=v.target.closest("[data-g]"),s=v.target.closest("[data-s]"),a=v.target.closest("[data-a]");if(b)abre(ab==+b.dataset.i?null:+b.dataset.i);else if(!v.target.closest("#cx")&&ab!=null)abre(null);
  if(v.target.closest("#lf")){limpa();tudo();document.querySelector('[data-g=""]')?.focus({preventScroll:true})}
- if(a){pa=a.dataset.a;troca("tema");if(M.getBoundingClientRect().top<0)$("gru").scrollIntoView();(document.querySelector(`#sus [data-a="${pa}"]`)||document.querySelector(`#sus [data-s="${su}"]`))?.focus({preventScroll:true})}
- if(s){su=s.dataset.s;pa="";troca("tema");if(M.getBoundingClientRect().top<0)$("gru").scrollIntoView();(document.querySelector(`#sus [data-s="${su}"]`)||document.querySelector(`[data-g="${gr}"]`))?.focus({preventScroll:true})}
- if(g){if(g.dataset.g){gr=g.dataset.g;su=pa="";troca("tema")}else{limpa();tudo()}document.querySelector(`[data-g="${gr}"]`)?.focus({preventScroll:true})}
+ if(a){pa=a.dataset.a;troca();if(M.getBoundingClientRect().top<0)$("gru").scrollIntoView();(document.querySelector(`#sus [data-a="${pa}"]`)||document.querySelector(`#sus [data-s="${su}"]`))?.focus({preventScroll:true})}
+ if(s){su=s.dataset.s;pa="";troca();if(M.getBoundingClientRect().top<0)$("gru").scrollIntoView();(document.querySelector(`#sus [data-s="${su}"]`)||document.querySelector(`[data-g="${gr}"]`))?.focus({preventScroll:true})}
+ if(g){if(g.dataset.g){gr=g.dataset.g;su=pa="";troca()}else{limpa();tudo()}document.querySelector(`[data-g="${gr}"]`)?.focus({preventScroll:true})}
  if(l){const i=+l.dataset.l;al=al==i?null:i;lista();document.querySelector(`[data-l="${i}"]`)?.focus({preventScroll:true})}};
 document.onkeydown=v=>{if(v.key=="Escape"&&ab!=null){const n=nos["b"+ab];abre(null);n?.focus()}};
 const parado=f=>{M.classList.add("ja");f();M.offsetWidth;M.classList.remove("ja")};let lw=innerWidth;onresize=()=>{if(innerWidth!=lw){lw=innerWidth;parado(tudo)}};

@@ -39,6 +39,8 @@ Clicar num tema traz mais assuntos e divide o mapa em subtemas, em tons da mesma
 
 O painel também tem uma página só do YouTube, com os vídeos em alta no momento e as visualizações originais. As regras da API não deixam misturar esses números com os de outras fontes, criar nota nem guardar por mais de 30 dias. Por isso ele não soma pontos e não entra na base; no mapa principal, o sinal ▶ só avisa que o assunto também está em alta lá.
 
+Ela usa as mesmas categorias do painel. Música abre por gênero e Jogos por jogo. A lista em alta que o YouTube fornece é de música, filmes e jogos, por isso Esporte e Política e economia costumam ficar sem vídeo, e categoria sem vídeo não aparece.
+
 ## Como funciona
 
 ```

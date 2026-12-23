@@ -92,9 +92,9 @@ def test_pagina_do_youtube_mostra_o_numero_original_e_nada_de_outra_fonte():
     html = montar.pagina_youtube(montar.ler_modelo("modelo_youtube.html"), v, "2026-12-23T15:00-03:00")
     info, d = abrir(html)
     z = d["Trailer | A Lenda de Zelda"]
-    assert z["d"] == {"y": 1234567} and z["t"] == z["g"] == "Filmes" and z["i"] == ["Filmes"] and z["c"] == "Trailer"
-    assert d[mau]["d"] == {"y": 0} and d[mau]["i"] == ["Jogos"]
-    assert d["Subi a torre no ROBLOX!"]["i"] == ["Jogos"] and d["Subi a torre no ROBLOX!"]["t"] == "Pessoas e blogs"
+    assert z["d"] == {"y": 1234567} and z["t"] == z["sb"] == "Filmes" and z["g"] == "Artes" and "i" not in z and z["c"] == "Trailer"
+    assert d[mau]["d"] == {"y": 0} and d[mau]["i"] == {"Jogos": "Outros jogos"}
+    assert d["Subi a torre no ROBLOX!"]["i"] == {"Jogos": "Roblox"} and d["Subi a torre no ROBLOX!"]["t"] == "Pessoas e blogs"
     assert html.count("</script>") == 1 and "<script>alert" not in html
     assert "youtube.com/t/terms" in html and "policies.google.com/privacy" in html and "developed-with-youtube" in html
     assert "/*" not in html.split("const I=")[1][:20]
@@ -146,15 +146,33 @@ def test_todo_tema_cai_num_subtema_que_a_pagina_conhece():
     assert all(temas.subtema(t, "nome") in temas.GRUPO_DE for t in todos)
     nomes = [s for v in temas.SUBTEMAS.values() for s in v]
     assert len(nomes) == len(set(nomes))  # a página acha o grupo pelo nome do subtema
-    assert max(map(len, temas.SUBTEMAS.values())) <= 8 and max(map(len, montar.SUBS_YT.values())) <= 8  # são 8 tons por cor
+    assert max(map(len, temas.SUBTEMAS.values())) <= 8 and max(map(len, [*montar.SUBS_YT.values(), *montar.BLOCOS_YT.values()])) <= 8  # são 8 tons por cor
 
 
-def test_subtema_do_youtube():
-    s = montar.subtema_yt
-    assert s("Jogos", "Jogos", "Construí no Minecraft", "canal", ["roblox"], []) == "Minecraft"  # o título vale mais que a etiqueta
-    assert s("Jogos", "Jogos", "Que fase", "canal", ["roblox"], []) == "Roblox"
-    assert s("Música", "Música", "Clipe", "canal", [], ["Music", "Hip_hop_music"]) == "Rap e trap"
-    assert s("Música", "Música", "Resenha", "GR6 EXPLODE", ["forró"], []) == "Funk"  # título e canal valem mais que a etiqueta
-    assert s("Música", "Música", "Hinos de louvor", "canal", [], ["Pop_music"]) == "Gospel"
-    assert s("Música", "Música", "Clipe", "canal", [], []) == "Outras músicas"
-    assert s("Outros vídeos", "Carros", "x", "y", [], []) == "Outros"
+def test_parte_do_youtube():
+    p = montar.parte_yt
+    assert p("Jogos", "Construí no Minecraft", "canal", ["roblox"], []) == "Minecraft"  # o título vale mais que a etiqueta
+    assert p("Jogos", "Que fase", "canal", ["roblox"], []) == "Roblox"
+    assert p("Música", "Clipe", "canal", [], ["Music", "Hip_hop_music"]) == "Rap e trap"
+    assert p("Música", "Resenha", "GR6 EXPLODE", ["forró"], []) == "Funk"  # título e canal valem mais que a etiqueta
+    assert p("Música", "Hinos de louvor", "canal", [], ["Pop_music"]) == "Gospel"
+    assert p("Música", "Clipe", "canal", [], []) == "Outras músicas"
+
+
+@pytest.mark.parametrize("tema,titulo,generos,lugar", [
+    ("Música", "Trailer do Vasco no Roblox", [], "Música"), ("Filmes", "Sekiro | Anime", [], "Animes e mangás"), ("Filmes", "X: Temporada 2", [], "Séries"),
+    ("Esporte", "Vasco x Bahia, melhores momentos", [], "Vasco"), ("Esporte", "Gols da rodada", [], "Futebol"), ("Esporte", "Luta do UFC", [], "Outros esportes"),
+    ("Notícias", "Jornal da noite", [], "Notícias"), ("Notícias", "OpenAI lança modelo", [], "Análise de dados e IA"),
+    ("Pessoas e blogs", "Reagi ao trailer do Blox Fruits", [], "Jogos"), ("Pessoas e blogs", "Análise do trailer do filme de Zelda", ["Action_game"], "Filmes"),
+    ("Pessoas e blogs", "Bate coxa", ["Music"], "Música"), ("Pessoas e blogs", "Que dano", ["Role-playing_video_game", "Music"], "Jogos"),
+    ("Entretenimento", "O Problema dos 3 Corpos: Temporada 2 | Trailer oficial", [], "Séries"), ("Entretenimento", "Pegadinha", [], "Outros vídeos"),
+    ("Pessoas e blogs", "Minha rotina", [], "Pessoas e blogs"), ("Carros", "x", [], "Carros e viagem"), ("Outros", "x", [], "Outros assuntos"),
+])
+def test_subtema_do_youtube(tema, titulo, generos, lugar):
+    assert montar.subtema_yt(tema, titulo, "canal", generos) == lugar
+
+
+def test_toda_categoria_do_youtube_cai_num_subtema_da_pagina():
+    assert all(montar.subtema_yt(t, "x", "y", []) in montar.GRUPO_YT for t in {*montar.CATEGORIAS.values(), "Outros"})
+    assert list(montar.SUBS_YT) == list(temas.SUBTEMAS)  # as mesmas categorias do painel, na mesma ordem e cor
+    assert set(montar.BLOCOS_YT) <= set(montar.GRUPO_YT)

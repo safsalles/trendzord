@@ -53,9 +53,9 @@ function tudo(){const{t,b,V}=filtra(),N=(pa?`${t} · ${pa}`:t)||gr||(b?`“${$("
 $("sub").textContent=`100 pontos = o líder de um dia típico.${I.coleta?` Coletado às ${I.coleta.slice(11,16)}.`:""}`;
 {const av=[],hj=new Date().toLocaleDateString("sv-SE",{timeZone:"America/Sao_Paulo"});if(I.falta.length)av.push(`Faltou ${I.falta.join(" e ")} neste dia: os pontos contam só o que chegou.`);if(I.ultimo&&I.dia<hj)av.push(`A coleta de hoje ainda não chegou. Este é o último dia disponível.`);if(I.simples)av.push("Agrupamento e explicações automáticos neste dia, sem revisão.");$("avs").innerHTML=av.map(x=>`<p class="av">${e(x)}</p>`).join("")}
 $("nav").innerHTML=(I.antes?`<a href="${I.antes}.html" aria-label="Dia anterior">‹</a>`:'<span aria-hidden="true">‹</span>')+`<b>${dm(I.dia)}</b>`+(I.depois?`<a href="${I.depois}.html" aria-label="Dia seguinte">›</a>`:'<span aria-hidden="true">›</span>');
-{const c={};D.forEach(d=>c[d.sb]=(c[d.sb]||0)+1);for(const s in I.blocos)c[s]=D.filter(d=>d.i?.[s]).length;$("tem").innerHTML='<option value="">Subtemas</option>'+GR.map(g=>`<optgroup label="${e(g)}">${subs(g).filter(s=>c[s]).map(s=>`<option value="${e(s)}">${e(s)} (${c[s]})</option>`).join("")}</optgroup>`).join("");
- for(const[k,s]of[["o","ord"]])if(H.get(k)){$(s).value=H.get(k);if(!$(s).value)$(s).selectedIndex=0}}
+menuSub();
+{for(const[k,s]of[["o","ord"]])if(H.get(k)){$(s).value=H.get(k);if(!$(s).value)$(s).selectedIndex=0}}
 $("ly").hidden=!I.pagina_youtube;$("reg").textContent=`100 pontos no Google = ${nf(I.rg)} buscas; na Wikipédia = ${nf(I.rw)} acessos. É o que o líder de um dia típico alcança, por isso um assunto muito forte passa de 100 e os dias podem ser comparados. O Google só informa a faixa mínima de buscas.`;
-$("per").onclick=v=>{const b=v.target.closest("[data-p]");if(b){per=b.dataset.p;tudo()}};$("ord").onchange=tudo;const doSub=s=>{su=s;pa="";gr=GR.find(g=>subs(g).includes(s))||"";if(!gr)su=""};$("tem").onchange=()=>{doSub($("tem").value);troca("tema")};let es;$("bus").oninput=()=>{clearTimeout(es);es=setTimeout(tudo,180)};$("mais").onclick=()=>{lim+=60;lista()};
-if(H.get("t")){doSub(H.get("t"));if(partes()?.includes(H.get("a")))pa=H.get("a")}else if(GR.includes(H.get("g")))gr=H.get("g");ajusta("tema");tudo();
+$("per").onclick=v=>{const b=v.target.closest("[data-p]");if(b){per=b.dataset.p;tudo()}};$("ord").onchange=tudo;$("tem").onchange=()=>{doSub($("tem").value);troca()};let es;$("bus").oninput=()=>{clearTimeout(es);es=setTimeout(tudo,180)};$("mais").onclick=()=>{lim+=60;lista()};
+if(H.get("t")){doSub(H.get("t"));if(partes()?.includes(H.get("a")))pa=H.get("a")}else if(GR.includes(H.get("g")))gr=H.get("g");ajusta();tudo();
 </script></body></html>
