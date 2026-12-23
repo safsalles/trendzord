@@ -10,10 +10,11 @@ _BEHANCE = lambda q: "https://www.behance.net/search/projects?search=" + quote(q
 _TRENDS = lambda q: "https://trends.google.com.br/trends/explore?geo=BR&q=" + quote(q)
 _fixo = lambda u: lambda q: u
 
-# Não vira ideia: morte, crime, doença de alguém e assunto que não diz do que se trata
+# Não vira ideia: morte, crime, doença e intimidade de alguém
 _FORA = re.compile(r"\b(mort[eoa]s?|morr(e|eu|em|eram|er|endo)|falec\w+|velório|enterro|funeral|luto|câncer|tumor|doenças?|doente|internad[oa]|internação|uti|avc|infarto|cirurgia|"
                    r"acidentes?|tragédia|crimes?|criminos\w+|pres[oa]s?|prisão|detid[oa]|homicídio|feminicídio|suicídio|assassin\w*|estupr\w*|abuso|agress\w+|agredi\w+|"
-                   r"tiroteio|balead[oa]|esfaquead[oa]|sequestr\w*|golpe|fraude|terroris\w*|nazis\w*)\b|[–-]202[67]\)", re.I)
+                   r"tiroteio|balead[oa]|esfaquead[oa]|sequestr\w*|golpe|fraude|terroris\w*|nazis\w*|"
+                   r"íntim[oa]s?|intim[oa]s?|nudes?|nudez|pelad[oa]|sexua(l|is)|sexo|vazad[oa]s?|vazamento|traição|polêmica)\b|[–-]202[67]\)", re.I)
 
 # (tipo, subtemas em que vale ou None, o que o nome ou a descrição precisa ter, {perfil: (força de 1 a 3, [(ideia, como fazer, formato, nome do link, link)])})
 TIPOS = [
@@ -94,9 +95,9 @@ _PUBLICO = ("imposto", "benefício")  # o Google costuma chamar pelo órgão ("s
 _SO_NOME = ("partida", "basquete")
 
 
-def tipo(nome, descricao, sub, ligadas=()):
-    """(tipo, termo que o revelou) do primeiro que serve, ou None."""
-    if _FORA.search(f"{nome} | {descricao}"):
+def tipo(nome, descricao, sub, ligadas=(), termos=()):
+    """(tipo, termo que o revelou) do primeiro que serve, ou None. O motivo da alta às vezes só aparece nos termos do Google."""
+    if _FORA.search(" | ".join([nome, descricao, *ligadas, *termos])):
         return None
     for t in TIPOS:
         if t[1] is not None and sub not in t[1]:
@@ -120,6 +121,15 @@ def busca(a, t, achado):
     return re.sub(r"\s\d{4}$", "", q) if t == "loteria" else q
 
 
+def peso(fora, pontos):
+    """Junta o quanto passou do normal e o tamanho, para nem um assunto minúsculo nem um de todo dia ficar na frente."""
+    return (1 + math.log2(min(fora, 32))) * (1 + math.log1p(pontos))
+
+
+def noticia(q):
+    return "https://news.google.com/search?hl=pt-BR&gl=BR&ceid=BR:pt-419&q=" + quote(q)
+
+
 def ideias(assuntos, perfil, quantas=10, por_tipo=2):
     """As melhores do dia para a profissão. Pesa o quanto o assunto passou do normal, o tamanho e o quanto o tipo rende.
 
@@ -127,10 +137,10 @@ def ideias(assuntos, perfil, quantas=10, por_tipo=2):
     """
     L = []
     for a in assuntos:
-        achou = a["fora"] >= 2 and tipo(a["nome"], a["descricao"], a["sub"], a["ligadas"])
+        achou = a["fora"] >= 2 and tipo(a["nome"], a["descricao"], a["sub"], a["ligadas"], a["termos"])
         if achou and perfil in achou[0][3]:
             forca = achou[0][3][perfil][0]
-            L.append((forca * (1 + math.log2(min(a["fora"], 32))) * (1 + math.log1p(a["pontos"])), a, *achou))
+            L.append((forca * peso(a["fora"], a["pontos"]), a, *achou))
     L.sort(key=lambda x: (-x[0], x[1]["nome"]))
     saida, usados, ditas = [], {}, set()
     for _, a, t, achado in L:
@@ -142,7 +152,7 @@ def ideias(assuntos, perfil, quantas=10, por_tipo=2):
         ditas.add(ideia)
         q = busca(a, t[0], achado)
         saida.append({"assunto": a, "tipo": t[0], "ideia": ideia, "como": como, "formato": formato, "fonte": fonte, "link": link(q),
-                      "noticia": "https://news.google.com/search?hl=pt-BR&gl=BR&ceid=BR:pt-419&q=" + quote(q)})
+                      "noticia": noticia(q)})
         if len(saida) == quantas:
             break
     return saida

@@ -33,7 +33,9 @@ A aba **Ideias** transforma os assuntos que passaram do normal em pauta para dua
 
 ![Lista de ideias de post para design gráfico, cada uma ligada a um assunto do dia](docs/ideias.png)
 
-São regras fixas, sem inteligência artificial, em `radar/ideias.py`. O tipo do assunto (filme, marca, imposto, partida, data comemorativa e outros) define o ângulo. Entram até 10 por área, no máximo 2 do mesmo tipo e nunca a mesma ideia duas vezes no dia. Mortes, crimes e doenças ficam de fora quando o nome ou a descrição permite reconhecer.
+São regras fixas, sem inteligência artificial, em `radar/ideias.py`. O tipo do assunto (filme, marca, imposto, partida, data comemorativa e outros) define o ângulo. Entram até 10 por área, no máximo 2 do mesmo tipo e nunca a mesma ideia duas vezes no dia. Mortes, crimes, doenças e intimidade ficam de fora das ideias quando o nome, a descrição ou os termos do Google permitem reconhecer.
+
+Ao lado ficam duas listas, com até 12 assuntos cada: os que mais passaram do normal hoje, contando também o tamanho, e os de maior média de pontos na semana. Assim, o que as regras não reconhecem também aparece.
 
 ## Limites
 

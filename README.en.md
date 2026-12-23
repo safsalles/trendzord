@@ -33,7 +33,9 @@ The **Ideias** (ideas) tab turns the topics above their normal level into conten
 
 ![List of post ideas for graphic design, each one tied to a topic of the day](docs/ideias.png)
 
-These are fixed rules, with no artificial intelligence, in `radar/ideias.py`. The type of topic (movie, brand, tax, match, holiday and others) sets the angle. Up to 10 per field, at most 2 of the same type and never the same idea twice in a day. Deaths, crimes and illnesses are left out whenever the name or description makes them recognizable.
+These are fixed rules, with no artificial intelligence, in `radar/ideias.py`. The type of topic (movie, brand, tax, match, holiday and others) sets the angle. Up to 10 per field, at most 2 of the same type and never the same idea twice in a day. Deaths, crimes, illnesses and private matters are left out of the ideas whenever the name, the description or the Google terms make them recognizable.
+
+Next to them are two lists with up to 12 topics each: those furthest above normal today, also weighing their size, and those with the highest average points over the week. This way, topics the rules do not recognize show up too.
 
 ## Limitations
 

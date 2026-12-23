@@ -3,13 +3,16 @@
 <style>
 /*ESTILO*/.id{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:10px 48px;padding:26px 0 28px;border-top:1px solid var(--ln)}.id .q{font-size:15px;color:var(--t2)}.id .q b{display:block;font-size:22px;line-height:1.15;font-weight:700;color:var(--tx);margin-bottom:5px}.id .q em{font-style:normal;font-weight:800;font-stretch:85%;color:var(--k)}
 .id h2{font-size:30px;line-height:1.08;font-weight:800;font-stretch:84%;text-wrap:balance}.id h2+p{margin-top:9px;font-size:17px;max-width:62ch}.id .r{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font-size:15px;color:var(--t2)}.id .r a{color:var(--tx);text-underline-offset:3px}
+.du{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0 56px;align-items:start}.la{display:grid;gap:34px;border-top:1px solid var(--ln);padding-top:26px}.la h2{font-size:22px;font-weight:800;font-stretch:86%}.la h2+p{font-size:14px;color:var(--t2);margin:3px 0 8px}.la ol{list-style:none;margin:0;padding:0}.la li{display:flex;justify-content:space-between;gap:14px;font-size:16px;line-height:1.3}.la li a{flex:1;padding:7px 0;text-decoration:none;overflow-wrap:anywhere}.la li a:hover{text-decoration:underline;text-underline-offset:3px}.la li span{padding:7px 0;font-weight:700;font-stretch:85%;color:var(--t2)}.pu{display:none;align-items:center;min-height:42px;padding:0 8px;font-size:15px;text-underline-offset:3px}
+@media(max-width:1100px){.du{grid-template-columns:1fr}.la{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:34px 48px}.pu{display:inline-flex}}
 @media(max-width:800px){.id{grid-template-columns:1fr;padding:22px 0 24px}.id h2{font-size:26px}}
 </style></head><body><main>
 <div class="top"><div><p class="mc">Trendzord</p><h1>O que postar<br>hoje</h1><p class="sub">Assuntos que passaram do normal em <!--DIA-->, cada um com um ângulo para a sua área.</p></div>
 <div class="ab"><a href="index.html">Hoje</a><a href="index.html#p=al">Em alta</a><a href="#" aria-current="page">Ideias</a><a href="index.html#p=s">Semana</a><!--YT--></div></div>
-<div class="fi" role="group" aria-label="Profissão"><!--BOTOES--></div>
-<!--LISTAS-->
-<footer><p>As ideias saem de regras fixas: o tipo do assunto define o ângulo, e a ordem considera quantas vezes ele passou do normal. Mortes, crimes e doenças ficam de fora quando o nome ou a descrição permite reconhecer. Confira a notícia antes de postar.</p></footer>
+<div class="fi" role="group" aria-label="Profissão"><!--BOTOES--><a class="pu" href="#alta">Só os assuntos em alta</a></div>
+<div class="du"><div><!--LISTAS--></div>
+<aside class="la" id="alta"><div><h2>Em alta hoje</h2><p>Do mais forte para o menos. O número é quantas vezes passou do normal.</p><ol><!--HOJE--></ol></div><div><h2>Na semana</h2><p>Média de pontos por dia.<!--NOTA--></p><ol><!--SEMANA--></ol></div></aside></div>
+<footer><p>As ideias saem de regras fixas: o tipo do assunto define o ângulo, e a ordem considera quantas vezes ele passou do normal. Mortes, crimes, doenças e intimidade ficam de fora das ideias quando o nome, a descrição ou os termos do Google permitem reconhecer. Confira a notícia antes de postar.</p></footer>
 </main><script>
 const P=[...document.querySelectorAll("[data-f]")],ve=f=>{P.forEach(b=>b.setAttribute("aria-pressed",b.dataset.f==f));document.querySelectorAll("section").forEach(s=>s.hidden=s.id!="p-"+f);try{history.replaceState(null,"","#"+f)}catch{}};
 P.forEach(b=>b.onclick=()=>ve(b.dataset.f));ve(P.some(b=>"#"+b.dataset.f==location.hash)?location.hash.slice(1):P[0].dataset.f);

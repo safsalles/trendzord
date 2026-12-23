@@ -208,10 +208,27 @@ def pagina(modelo, data, dados, assuntos, videos=(), pagina_yt=False):
 COR = dict(zip(temas.SUBTEMAS, (0, 4, 1, 2, 3)))  # a mesma cor de cada categoria no mapa
 
 
+def _vezes(x):
+    return (f"{x:.1f}".removesuffix(".0").replace(".", ",") if x < 9.95 else f"{x:.0f}") + "x"
+
+
+def _link(u, t):
+    return f'<a href="{escape(u)}" target="_blank" rel="noopener noreferrer">{escape(t)}</a>'
+
+
+def em_alta(linhas, quantos=12):
+    """[(nome, número)] de hoje, pelo quanto passou do normal e pelo tamanho, e da semana, pela média de pontos por dia."""
+    V = [r for r in linhas if not (r["a"]["vago"] or r["a"]["fundo"] or r["a"]["extra"] or r["a"]["tema"] == temas.ADULTO)]
+    pts = lambda r, k: sum(r[k].values())
+    hoje = sorted((r for r in V if r["hoje"] and r["a"].get("fora", 0) >= 2), key=lambda r: -ideias.peso(r["a"]["fora"], pts(r, "hoje")))
+    semana = sorted(V, key=lambda r: -pts(r, "semana"))
+    return [(r["a"]["nome"], _vezes(r["a"]["fora"])) for r in hoje[:quantos]], [(r["a"]["nome"], f"{max(pts(r, 'semana'), 1):.0f}") for r in semana[:quantos]]
+
+
 def pagina_ideias(modelo, data, dados, assuntos, pagina_yt=False):
     """Ideias de post do dia por profissão, só com as regras de radar/ideias.py."""
-    L = []
-    for r in resumir(data, assuntos, {k: fontes_de(v) for k, v in dados.items()}):
+    L, linhas = [], resumir(data, assuntos, {k: fontes_de(v) for k, v in dados.items()})
+    for r in linhas:
         a = r["a"]
         if r["hoje"] and a.get("fora") and not a["vago"] and not a["fundo"] and a["tema"] not in (temas.ADULTO, "Crimes"):
             sb = temas.subtema(a["tema"], a["nome"], a["descricao"], a["interesses"], a["marca"])
@@ -220,14 +237,17 @@ def pagina_ideias(modelo, data, dados, assuntos, pagina_yt=False):
     for p in ideias.PERFIS:
         blocos = []
         for x in ideias.ideias(L, p):
-            a, link = x["assunto"], lambda u, t: f'<a href="{escape(u)}" target="_blank" rel="noopener noreferrer">{escape(t)}</a>'
-            vezes = f"{a['fora']:.1f}".removesuffix(".0").replace(".", ",") if a["fora"] < 9.95 else f"{a['fora']:.0f}"
+            a = x["assunto"]
             texto = a["explicacao"] or (a["descricao"][:1].upper() + a["descricao"][1:]).rstrip(".") + "." * bool(a["descricao"])
             texto = texto or (f"O Google relaciona a: {', '.join(a['ligadas'][:4])}." if a["ligadas"] else "")
-            blocos.append(f'<article class="id" style="--k:var(--c{COR[temas.GRUPO_DE[a["sub"]]]})"><div class="q"><b>{escape(a["nome"])}</b><em>{vezes}x o normal</em> · {escape(a["sub"])}<br>{escape(texto)}</div>'
-                          f'<div><h2>{escape(x["ideia"])}</h2><p>{escape(x["como"])}</p><div class="r"><span>{escape(x["formato"])}</span>{link(x["link"], x["fonte"])}{link(x["noticia"], "Ver a notícia")}</div></div></article>')
+            blocos.append(f'<article class="id" style="--k:var(--c{COR[temas.GRUPO_DE[a["sub"]]]})"><div class="q"><b>{escape(a["nome"])}</b><em>{_vezes(a["fora"])} o normal</em> · {escape(a["sub"])}<br>{escape(texto)}</div>'
+                          f'<div><h2>{escape(x["ideia"])}</h2><p>{escape(x["como"])}</p><div class="r"><span>{escape(x["formato"])}</span>{_link(x["link"], x["fonte"])}{_link(x["noticia"], "Ver a notícia")}</div></div></article>')
         secoes.append(f'<section id="p-{p}">{"".join(blocos) or "<p>Nenhum assunto deste dia rendeu ideia para esta área.</p>"}</section>')
-    return preencher(modelo, {"<!--DIA-->": f"{data:%d/%m}", "<!--YT-->": '<a href="youtube.html">YouTube</a>' if pagina_yt else "",
+    itens = lambda v: "".join(f"<li>{_link(ideias.noticia(n), n)}<span>{x}</span></li>" for n, x in v) or "<li>Nada neste dia.</li>"
+    hoje, semana = em_alta(linhas)
+    dias = sum(data - dt.timedelta(days=7) < x <= data for x in dados)
+    nota = f" Por enquanto há {dias} de 7 dias, por isso as duas listas se parecem." if dias < 4 else ""
+    return preencher(modelo, {"<!--HOJE-->": itens(hoje), "<!--SEMANA-->": itens(semana), "<!--NOTA-->": nota, "<!--DIA-->": f"{data:%d/%m}", "<!--YT-->": '<a href="youtube.html">YouTube</a>' if pagina_yt else "",
                               "<!--BOTOES-->": "".join(f'<button data-f="{k}">{escape(v)}</button>' for k, v in ideias.PERFIS.items()), "<!--LISTAS-->": "".join(secoes)})
 
 

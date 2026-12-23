@@ -43,6 +43,19 @@ def test_assunto_triste_nao_vira_ideia(nome):
     assert ideias.tipo(nome, "cantor brasileiro", "Música") is None
 
 
+def test_o_motivo_pode_estar_so_nos_termos_do_google():
+    k = dict(descricao="cantor brasileiro", sub="Música", paginas=["Rogério Flausino"])
+    assert ideias.ideias([a("Rogério Flausino", **k)], "design")
+    assert not ideias.ideias([a("Rogério Flausino", ligadas=["vídeo íntimo", "power ranger"], **k)], "design")
+    assert not ideias.ideias([a("Rogério Flausino", **{**k, "termos": ["flausino video intimo"]})], "dados")
+
+
+def test_listas_de_hoje_e_da_semana():
+    x = lambda nome, hoje, semana, fora, **k: {"hoje": hoje and {"g": hoje}, "semana": {"g": semana}, "a": {"nome": nome, "fora": fora, "vago": False, "fundo": False, "extra": None, "tema": "Outros", **k}}
+    hoje, semana = montar.em_alta([x("Novo", 50, 10, 11), x("De sempre", 90, 90, 1), x("Ontem", None, 40, 9), x("Vago", 99, 99, 9, vago=True), x("X", 99, 99, 9, tema=temas.ADULTO)])
+    assert hoje == [("Novo", "11x")] and [n for n, _ in semana] == ["De sempre", "Ontem", "Novo"]
+
+
 def test_busca_usa_o_nome_certo():
     b = ideias.busca
     assert b(a("Avengers", termos=["chris hemsworth"], paginas=["Duna (filme)"]), "filme", "") == "Duna"
