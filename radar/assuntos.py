@@ -105,7 +105,7 @@ def montar(dia, revisado=()):
         if tema == "Outros" and ps and not g.get("tema"):
             tema = temas.da_wikipedia(ps[0], desc).replace("Sem tema", "Outros")
         a = {
-            "id": g.get("id") or temas.norm(nome), "nome": nome, "curto": g.get("curto") or nome.split(" (")[0], "tema": tema,
+            "id": g.get("id") or temas.norm(nome), "nome": nome, "curto": g.get("curto") or (nome if len(nome.split(" (")[0]) < 4 else nome.split(" (")[0]), "tema": tema,
             "interesses": g["interesses"] if "interesses" in g else [] if vago else temas.interesses(nome, tema, desc, ts),
             "pontos": pontos(buscas, acessos), "buscas": buscas, "acessos": acessos, "termos": ts, "paginas": ps,
             "descricao": desc, "explicacao": g.get("explicacao", ""), "link": g.get("link", ""), "vago": vago,

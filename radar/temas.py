@@ -8,7 +8,7 @@ GOOGLE = {17: "Esporte", 4: "Entretenimento", 11: "Outros", 10: "Política e gov
 ADULTO = "Conteúdo adulto"
 
 # Vale o tema que aparece primeiro na descrição: "empresário, ex-conselheiro do presidente" é Economia
-_ADULTO = re.compile(r"porn[oô]|pornogr|hentai|xvideos|xhamster|x video|ato sexual|atos sexuais|relação sexual|sexo (oral|anal|grupal)|parafilia|prostitui|acompanhantes|fatal model|ejacula|masturba|órgão sexual|dupla penetração|kama sutra|erótic|orgasmo|posiç(ão|ões) sexua", re.I)
+_ADULTO = re.compile(r"porn[oô]|pornogr|hentai|xvideos|xhamster|x video|ato sexual|atos sexuais|relação sexual|sexo (oral|anal|grupal)|parafilia|prostitui|acompanhantes|fatal model|ejacula|masturba|órgão sexual|dupla penetração|kama sutra|erótic|orgasmo|posiç(ão|ões) sexua|práticas? sexua|\bglande\b|\bgenit[aá]|^sexo\b", re.I)
 _DESCRICAO = [(t, re.compile(r, re.I)) for t, r in [
     ("Esporte", r"futebol|futebolista|(clube|agremiação|equipe|competição|evento) .{0,12}(esporti|desporti)|poliesportiv|surfe\b|pugilista|torneio|tenista|basquete|automobilis|fórmula 1|piloto|lutador|boxeador|surfista|ginasta|nadador|atleta|treinador|copa do mundo|campeonato|voleibol|olímpic|estádio"),
     ("Entretenimento", r"\b(filmes?|cinema|cineasta|ator|atriz|cantora?|cantores|músic[ao]s?|banda|álbum|canção|single|telenovela|novela|seriado|minissérie|série (de|estadunidense|americana|brasileira|animada|televisiva)|televisão|apresentador|humorista|comediante|influenciador|youtuber|modelo|rapper|dj|compositor|reality|marvel|super-her[óo]i|personage[mn]s?|anime|mangás?|desenho animado|jogos? eletrônicos?|escritor|romance|livro|dupla (sertaneja|musical)|dançarin|jornalista|pintora?\b|escultor|artista|poeta|fotógraf|estilista|tradutor|a[c]?triz|intérprete|musicista|realizador|radiodifusão|grupo (feminino|masculino|musical))"),
@@ -115,6 +115,8 @@ def norm(s):
 def da_wikipedia(titulo, descricao):
     if _ADULTO.search(f"{titulo} {descricao}"):
         return ADULTO
+    if not descricao:  # o complemento do título também diz o que é: "XXX (série de filmes)"
+        descricao = (re.search(r"\(([^)]+)\)\s*$", titulo) or ("", ""))[1]
     if not descricao:
         return "Sem tema"
     if re.search(r"ficção|jogos? eletrônicos?|personage", descricao, re.I):
