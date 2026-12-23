@@ -33,7 +33,7 @@ _INTERESSES = [(i, re.compile(r, re.I)) for i, r in [
     ("Botafogo", r"\bbotafogo\b(?!.{0,3}(sp|pb)\b)|fogãonet"),
     ("Análise de dados e IA", r"\b(openai|chatgpt|gemini|nvidia|claude|anthropic|deepseek|copilot|grok|ibge|datafolha|quaest|atlasintel|power bi|excel|python|ipca\S*)\b|inteligência artificial|ciência de dados|estatístic|banco de dados|aprendizado de máquina|sam altman"),
     ("Animes e mangás", r"\b(animes?|mang[áa]s?|mangak[áa])\b"),
-    ("Artes", r"\b(pintura|museu|artes (plásticas|visuais)|arquitetura|gravura)\b"),
+    ("Artes visuais", r"\b(pintura|museu|artes (plásticas|visuais)|arquitetura|gravura)\b"),
     ("Design", r"\b(design|tipografia|figma|canva)\b"),
     ("Filmes", r"\b(filmes?|cinema|cinematográfic\w*|trilogia)\b"),
     ("Jogos", r"jogos? eletrônicos?|\b(videogames?|gta|playstation|xbox|nintendo|steam|roblox|fortnite|minecraft)\b"),
@@ -42,9 +42,9 @@ _INTERESSES = [(i, re.compile(r, re.I)) for i, r in [
 ]]
 # Profissões só contam no começo da descrição: "cantora, compositora, escritora" não é assunto de livro
 _PROFISSOES = [(i, re.compile(r"^.{0,6}\b(" + r + r")", re.I)) for i, r in [
-    ("Artes", r"pintora?|escultora?|artista (plástic|visual)|arquitet[oa]|fotógraf[oa]"),
-    ("Design", r"designer|estilista|tipógraf[oa]"),
-    ("Filmes", r"cineasta|diretora? de cinema|realizadora?"),
+    ("Artes visuais", r"pintora?|escultora?|artista (plástic|visual)|arquitet[oa]|fotógraf[oa]"),
+    ("Design", r"designer|tipógraf[oa]"),
+    ("Filmes", r"ator|a[c]?triz|cineasta|diretora? de cinema|realizadora?"),
     ("Livros", r"escritora?|poeta|poetisa|romancista|romance|livro"),
 ]]
 INTERESSES = ["Futebol"] + [i for i, _ in _INTERESSES]
@@ -61,21 +61,24 @@ hospital;escola;carro;moto;ônibus;avião;chuva;filme;música;festa;família;fil
 incêndio;loja;presente;salário;aluguel;banco;estrada;ponte;rio;mar;sol;lua;gato;peixe;comida;bolo;carne;natureza;viagem;hotel;piscina""".replace("\n", "").split(";"))
 
 
-# Subtemas de cada grupo, na ordem que define o tom da cor
+# Subtemas de cada grupo, na ordem que define o tom da cor. Os interesses são subtemas como os outros, e abrem divididos em partes
 SUBTEMAS = {
-    "Entretenimento": ["Filmes e atores", "Música", "TV e novelas", "Livros", "Jogos e animes", "Famosos e outros"],
-    "Esporte": ["Jogos e clubes", "Jogadores e técnicos", "Lutas", "Basquete", "Automobilismo", "Outros esportes"],
-    "Política e economia": ["Política", "Economia", "Países e cidades"],
+    "Entretenimento": ["Música", "TV e novelas", "Famosos e outros"],
+    "Artes": ["Filmes", "Séries", "Livros", "Jogos", "Animes e mangás", "Design", "Artes visuais"],
+    "Esporte": ["Jogos e clubes", "Jogadores e técnicos", "Lutas", "Basquete", "Automobilismo", "Vasco", "Botafogo", "Outros esportes"],
+    "Política e economia": ["Política", "Economia", "Países e cidades", "Análise de dados e IA"],
     "Dia a dia": ["Datas e religião", "Crimes", "Saúde e ciência", "Tecnologia", "História", "Vida prática", ADULTO, "Outros assuntos"],
 }
+GRUPO_DE = {s: g for g, v in SUBTEMAS.items() for s in v}
 _DO_TEMA = {"Política e governo": "Política", "Economia": "Economia", "Mundo": "Países e cidades", "Datas": "Datas e religião", "Religião": "Datas e religião",
             "Crimes": "Crimes", "Saúde": "Saúde e ciência", "Ciência": "Saúde e ciência", "Animais": "Saúde e ciência", "Clima e desastres": "Saúde e ciência",
             "Tecnologia": "Tecnologia", "História": "História", ADULTO: ADULTO,
             **dict.fromkeys(["Jogos e loterias", "Educação e concursos", "Carros", "Lazer", "Viagem", "Beleza", "Comida", "Compras"], "Vida prática")}
 # Vale o que aparece primeiro na descrição: "ator e cantor" fica com os atores
 _ENTRETENIMENTO = [(s, re.compile(r, re.I)) for s, r in [
-    ("Jogos e animes", r"jogos? eletrônicos?|videogames?|\banimes?\b|\bmang[áa]s?\b"),
-    ("Filmes e atores", r"\b(filmes?|cinema\w*|cineasta|a[c]?tor|a[c]?triz|dublador\w*|marvel|dc comics|super-her[óo]i|artes cênicas)\b"),
+    ("Animes e mangás", r"\banimes?\b|\bmang[áa]s?\b|\bmangak[áa]\b"),
+    ("Jogos", r"jogos? eletrônicos?|videogames?"),
+    ("Filmes", r"\b(filmes?|cinema\w*|cineasta|a[c]?tor|a[c]?triz|dublador\w*|marvel|dc comics|super-her[óo]i|artes cênicas)\b"),
     ("TV e novelas", r"\b(telenovelas?|novela|seriado|minissérie|série(?! de (jogos|livros|filmes))|televisão|tv|apresentadora?|jornalista|humorista|comediante|reality|radiodifusão)\b"),
     ("Música", r"\b(cantora?|cantores|músic\w*|musical|musicista|banda|álbum|canção|single|rapper|dj|compositora?|dupla|grupo (feminino|masculino)|guitarrista|baterista)\b"),
     ("Livros", r"\b(escritora?|poeta|poetisa|romance|romancista|livros?|dramaturg[oa]|literári[oa])\b"),
@@ -87,14 +90,38 @@ _PARTIDA = re.compile(r"\bx\b|\bcopa\b|supercopa|campeonato|\bliga\b|brasileir[a
 _JOGADOR = re.compile(r"futebolista|jogadora?\b|treinadora?\b|goleir[oa]|atacante|zagueir[oa]|técnic[oa]|árbitr[oa]", re.I)
 
 
-def subtema(grupo, tema, nome, descricao="", interesses=()):
-    if grupo == "Entretenimento":
+# partes feitas de gente: um político que também escreveu livro continua em política
+_GENTE = {"Autores", "Autores e filmes", "Artistas", "Designers", "Atores e diretores"}
+_FORTES = {"Esporte", "Política e governo", "Economia", "Mundo", "Crimes", "Religião", "História"}  # temas que a descrição já resolve
+
+
+def subtema(tema, nome, descricao="", interesses=(), marca=None):
+    """Onde o assunto fica. `marca` é {interesse: parte}, das categorias da Wikipédia, e vale mais que a descrição."""
+    marca = marca or {}
+    if tema == ADULTO:
+        return ADULTO
+    for time in ("Vasco", "Botafogo"):  # quem só passou pelo clube continua entre os jogadores, e aparece ao abrir o clube
+        if time in interesses and marca.get(time) not in ("Ex-jogadores", "Técnicos"):
+            return time
+    if tema != "Esporte":
+        for i in SUBTEMAS["Artes"] + ["Análise de dados e IA"]:
+            if i in marca and not (marca[i] in _GENTE and (tema in _FORTES or tema == "Entretenimento")):
+                return i
+        if "Análise de dados e IA" in interesses:
+            return "Análise de dados e IA"
+    if tema == "Entretenimento":
         for texto in (descricao, nome):
             achados = [(x.start(), i, s) for i, (s, r) in enumerate(_ENTRETENIMENTO) if (x := r.search(texto))]
             if achados:
-                return min(achados)[2]
+                s = min(achados)[2]
+                return "Séries" if s == "TV e novelas" and "Séries" in interesses else s
+    if tema == "Entretenimento" or tema not in _FORTES:
+        s = next((i for i in SUBTEMAS["Artes"] if i in interesses), None)
+        if s:
+            return s
+    if tema == "Entretenimento":
         return "Famosos e outros"
-    if grupo == "Esporte":
+    if tema == "Esporte":
         texto = f"{nome} | {descricao}"
         if "Futebol" not in interesses:
             return next((s for s, r in (("Lutas", _LUTA), ("Basquete", _BASQUETE), ("Automobilismo", _MOTOR)) if r.search(texto)), "Outros esportes")
@@ -126,6 +153,10 @@ def da_wikipedia(titulo, descricao):
         if achados:
             return min(achados)[2]
     return "Outros"
+
+
+def profissao(interesse, descricao):
+    return any(i == interesse and r.search(descricao) for i, r in _PROFISSOES)
 
 
 def interesses(nome, tema, descricao="", termos=()):

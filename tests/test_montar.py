@@ -2,6 +2,8 @@ import datetime as dt
 import json
 import re
 
+import pytest
+
 import montar
 from radar import base, temas
 
@@ -114,23 +116,34 @@ def test_sem_youtube_apaga_a_pagina_velha_e_esconde_a_aba(tmp_path, monkeypatch)
 
 
 def test_subtema_vale_o_que_aparece_primeiro_na_descricao():
-    s = lambda g, t, n, d="", i=(): temas.subtema(g, t, n, d, i)
-    assert s("Entretenimento", "Entretenimento", "Fulana", "atriz e cantora brasileira") == "Filmes e atores"
-    assert s("Entretenimento", "Entretenimento", "Fulana", "cantora e atriz brasileira") == "Música"
-    assert s("Entretenimento", "Entretenimento", "Novela", "telenovela brasileira exibida pela TV Globo") == "TV e novelas"
-    assert s("Entretenimento", "Entretenimento", "Fulano") == "Famosos e outros"
-    assert s("Entretenimento", "Entretenimento", "Zelda", "série de jogos eletrônicos da Nintendo") == "Jogos e animes"
-    assert s("Esporte", "Esporte", "Inter x Lazio", "futebolista italiano", ["Futebol"]) == "Jogos e clubes"
-    assert s("Esporte", "Esporte", "Neymar", "futebolista brasileiro", ["Futebol"]) == "Jogadores e técnicos"
-    assert s("Esporte", "Esporte", "Warriors x Mavericks") == "Basquete"
-    assert s("Dia a dia", "Tema novo", "x") == "Outros assuntos"
+    s = temas.subtema
+    assert s("Entretenimento", "Fulana", "atriz e cantora brasileira") == "Filmes"
+    assert s("Entretenimento", "Fulana", "cantora e atriz brasileira") == "Música"
+    assert s("Entretenimento", "Novela", "telenovela brasileira exibida pela TV Globo") == "TV e novelas"
+    assert s("Entretenimento", "Fulano") == "Famosos e outros"
+    assert s("Entretenimento", "Zelda", "série de jogos eletrônicos da Nintendo") == "Jogos"
+    assert s("Esporte", "Inter x Lazio", "futebolista italiano", ["Futebol"]) == "Jogos e clubes"
+    assert s("Esporte", "Neymar", "futebolista brasileiro", ["Futebol"]) == "Jogadores e técnicos"
+    assert s("Esporte", "Warriors x Mavericks") == "Basquete"
+    assert s("Tema novo", "x") == "Outros assuntos"
+
+
+@pytest.mark.parametrize("tema,interesses,marca,lugar", [
+    ("Esporte", ["Futebol", "Vasco"], {"Vasco": "Elenco"}, "Vasco"),
+    ("Esporte", ["Futebol", "Vasco"], {}, "Vasco"),
+    ("Esporte", ["Futebol", "Vasco"], {"Vasco": "Ex-jogadores"}, "Jogadores e técnicos"),  # só passou pelo clube
+    ("Tecnologia", ["Análise de dados e IA"], {}, "Análise de dados e IA"),
+    ("Sem tema", ["Design"], {"Design": "Tipografia"}, "Design"),
+    ("Política e governo", ["Livros"], {"Livros": "Autores"}, "Política"),  # político que escreveu livro
+    ("Entretenimento", ["Séries"], {"Séries": "Netflix"}, "Séries"),
+    ("Conteúdo adulto", ["Filmes"], {"Filmes": "Lançamentos"}, "Conteúdo adulto")])
+def test_interesse_mora_dentro_da_categoria(tema, interesses, marca, lugar):
+    assert temas.subtema(tema, "Fulano", "futebolista" if tema == "Esporte" else "", interesses, marca) == lugar
 
 
 def test_todo_tema_cai_num_subtema_que_a_pagina_conhece():
     todos = {*temas.GOOGLE.values(), *(t for t, _ in temas._DESCRICAO), temas.ADULTO, "Sem tema", "Outros"}
-    for t in todos:
-        g = montar.GRUPOS.get(t, "Dia a dia")
-        assert temas.subtema(g, t, "nome") in temas.SUBTEMAS[g], t
+    assert all(temas.subtema(t, "nome") in temas.GRUPO_DE for t in todos)
     nomes = [s for v in temas.SUBTEMAS.values() for s in v]
     assert len(nomes) == len(set(nomes))  # a página acha o grupo pelo nome do subtema
     assert max(map(len, temas.SUBTEMAS.values())) <= 8 and max(map(len, montar.SUBS_YT.values())) <= 8  # são 8 tons por cor

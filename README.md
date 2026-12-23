@@ -12,13 +12,19 @@
 
 Clicar num tema traz mais assuntos e divide o mapa em subtemas, em tons da mesma cor:
 
-![Entretenimento dividido em filmes, música, TV, livros e jogos](docs/subtemas.png)
+![Artes dividida em filmes, séries, livros, jogos, animes, design e artes visuais](docs/subtemas.png)
+
+**Em alta** troca a medida: o tamanho passa a ser quantas vezes o assunto superou o normal dele.
+
+![Mapa dos assuntos em alta, do que mais passou do normal para o que menos passou](docs/em_alta.png)
 
 ## Como ler
 
 - **100 pontos = o líder de um dia típico.** No Google, isso equivale a 200.000 buscas; na Wikipédia, a 19.338 acessos. Não há teto: um assunto muito forte passa de 100, e por isso um dia pode ser comparado com outro.
 - **Semana** é a média por dia dos últimos 7 dias. Um dia em que o assunto não apareceu conta zero.
-- **"x o normal"** compara os acessos do último dia com a mediana de 60 dias da própria página.
+- **Em alta** separa o que é sempre lido do que está crescendo agora. O tamanho da bola é quantas vezes o assunto passou do normal dele, e só entra quem está em pelo menos 2x.
+- **"x o normal"** usa a mesma régua para as duas fontes. Na Wikipédia, o normal é a mediana de 60 dias da página. No Google, sai do crescimento que ele informa, que vai até 1.000% (11x).
+- **Interesses** ficam dentro das categorias: Vasco e Botafogo em Esporte; análise de dados e IA em Política e economia; filmes, séries, livros, jogos, animes, design e artes visuais em Artes. Ao abrir, cada um se divide em partes. No Vasco: elenco, ex-jogadores, técnicos, clube e jogos. Quem pertence a cada parte vem das categorias da Wikipédia, e entram também páginas que não estão entre as mais lidas do dia.
 - Termos e páginas do mesmo assunto viram uma bola só. Contam a maior busca e a página mais lida, e os pontos das duas fontes se somam.
 
 ## Limites
@@ -26,6 +32,7 @@ Clicar num tema traz mais assuntos e divide o mapa em subtemas, em tons da mesma
 - O Google só informa a faixa mínima de buscas ("mais de 100 mil"), não o número exato.
 - Os dois valores da régua saíram de uma amostra de dias de 2026 e estão fixos em `radar/regua.py`. Serão recalculados quando a base tiver 30 dias.
 - A base começou em 23/12/2026. Até completar 7 dias, a Semana usa os que tem e diz quantos são.
+- Um assunto cujo normal fica abaixo de 100 acessos na Wikipédia (ou o equivalente, cerca de 1.000 buscas) é comparado com esse piso, para algo pequeno não parecer explosão. Por isso uma busca pequena com alta de 1.000% aparece com menos de 11x.
 - Tema e subtema saem de regras automáticas, pela descrição da Wikipédia ou pela categoria do Google, e erram em alguns casos.
 
 ## YouTube, à parte
@@ -36,15 +43,16 @@ O painel também tem uma página só do YouTube, com os vídeos em alta no momen
 
 ```
 GitHub Actions, duas vezes por madrugada
-  coletar.py  ->  base/AAAA-MM-DD.json   números originais de cada fonte
-  montar.py   ->  saida/                 uma página por dia, publicada no GitHub Pages
+  coletar.py           ->  base/AAAA-MM-DD.json   números originais de cada fonte
+  coletar.py universo  ->  o mesmo arquivo        páginas ligadas aos interesses
+  montar.py            ->  saida/                 uma página por dia, publicada no GitHub Pages
 ```
 
 | Arquivo | O que faz |
 | --- | --- |
 | `coletar.py` | Completa o arquivo do dia. Pode rodar de novo: só busca o que falta |
 | `montar.py` | Refaz todas as páginas a partir da base |
-| `radar/` | Fontes, régua, temas e comparação entre os dias |
+| `radar/` | Fontes, régua, temas, universo dos interesses e comparação entre os dias |
 | `assuntos/` | Revisão do dia: nome, junção de termos e motivo com link. Sem ela, valem as regras fixas |
 | `modelo*.html`, `mapa.js`, `estilo.css` | A página, sem biblioteca externa |
 
@@ -52,6 +60,7 @@ Para rodar no seu computador (só Python, sem instalar nada; `pytest` para os te
 
 ```
 py coletar.py
+py coletar.py universo
 py montar.py
 py -m pytest
 ```

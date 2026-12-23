@@ -5,13 +5,10 @@ import os
 import re
 import sys
 
-from radar import base, temas, youtube
+from radar import base, temas, universo, youtube
 from radar.assuntos import montar
 from radar.periodos import resumir
 from radar.regua import GOOGLE, WIKIPEDIA
-
-GRUPOS = {"Entretenimento": "Entretenimento", "Esporte": "Esporte", "Política e governo": "Política e economia",
-          "Economia": "Política e economia", "Mundo": "Política e economia"}
 
 
 def ler_base(pasta, revisados):
@@ -60,7 +57,10 @@ def compacto(r, videos):
     """Só o que a página usa, sem campo vazio."""
     a = r["a"]
     arr = lambda p: {f: round(v, 2) for f, v in p.items()} if p else None
-    d = {"n": a["nome"], "c": a["curto"], "t": a["tema"], "g": (g := GRUPOS.get(a["tema"], "Dia a dia")), "sb": temas.subtema(g, a["tema"], a["nome"], a["descricao"], a["interesses"]), "i": a["interesses"], "d": arr(r["hoje"]), "s": arr(r["semana"]),
+    sb = temas.subtema(a["tema"], a["nome"], a["descricao"], a["interesses"], a["marca"])
+    partes = [i for i in universo.BLOCOS if i in a["interesses"] or i == sb]
+    d = {"n": a["nome"], "c": a["curto"], "t": a["tema"], "g": temas.GRUPO_DE[sb], "sb": sb, "i": {i: universo.bloco(i, a["marca"], a["nome"], a["descricao"]) for i in partes},
+         "d": arr(r["hoje"]), "s": arr(r["semana"]), "ex": int(bool(a["extra"])), "md": round(a["normal"]) if "normal" in a else None, "su": a["subiu"],
          "b": a["buscas"], "a": a["acessos"], "k": a["termos"][:14], "p": a["paginas"], "e": a["explicacao"], "l": a["link"], "x": a["descricao"],
          "r": a["ligadas"], "v": int(a["vago"]), "y": int(a["fundo"]), "o": r["selo"], "z": r["seguidos"], "m": r["dias"], "h": a.get("historico"), "hf": a.get("historico_ate"),
          "f": round(a["fora"], 1) if "fora" in a else None, "u": no_youtube(a, videos) if r["hoje"] else None}
@@ -153,7 +153,7 @@ def pagina(modelo, data, dados, assuntos, videos=(), pagina_yt=False):
         "falta": [n for n, c in (("Google", "google"), ("Wikipédia", "wikipedia")) if c not in d],
         "dias": sum(data - dt.timedelta(days=7) < x <= data for x in datas), "ontem": int(any("j" in compacto(r, ()) for r in linhas)),
         "simples": int(not any(a["revisado"] for a in assuntos[data])), "ultimo": int(i + 1 == len(datas)), "youtube": int(bool(videos)), "pagina_youtube": int(pagina_yt),
-        "interesses": temas.INTERESSES, "subs": temas.SUBTEMAS, "adulto": temas.ADULTO, "rg": GOOGLE, "rw": WIKIPEDIA,
+        "subs": temas.SUBTEMAS, "grupos": list(temas.SUBTEMAS), "blocos": {i: [b[0] for b in v] for i, v in universo.BLOCOS.items()}, "adulto": temas.ADULTO, "rg": GOOGLE, "rw": WIKIPEDIA,
     }
     return preencher(modelo, {"/*INFO*/{}": js(info), "/*DADOS*/[]": js([compacto(r, videos) for r in linhas])})
 

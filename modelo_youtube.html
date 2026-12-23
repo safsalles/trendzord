@@ -4,7 +4,7 @@
 /*ESTILO*/.ln>button{grid-template-columns:122px minmax(0,1fr)}.ln em{font-size:36px;white-space:nowrap}.ln .dt{padding-left:122px}@media(max-width:700px){.ln>button{grid-template-columns:96px minmax(0,1fr)}.ln em{font-size:28px}.ln .dt{padding-left:0}}.lg{display:inline-block;margin:-22px 0 -12px -33px}.lg img{display:block;height:84px;width:auto;min-width:60px}
 </style></head><body><main>
 <div class="top"><div><p class="mc">Trendzord</p><h1>Em alta no<br>YouTube agora</h1><p class="sub" id="sub"></p></div>
-<div class="ab"><a href="index.html">Hoje</a><a href="index.html#p=s">Semana</a><a href="#" aria-current="page">YouTube</a></div></div>
+<div class="ab"><a href="index.html">Hoje</a><a href="index.html#p=al">Em alta</a><a href="index.html#p=s">Semana</a><a href="#" aria-current="page">YouTube</a></div></div>
 <div class="fi"><span id="gru" class="fi" style="margin:0" role="group" aria-label="Categoria"></span><label><span class="so">Meus interesses</span><select id="int"></select></label><label><span class="so">Buscar vídeo</span><input id="bus" type="search" placeholder="Vídeo ou canal"></label></div>
 <div class="fi" id="sus" role="group" aria-label="Subtema" hidden></div>
 <div id="mapa"></div><p class="pe" id="pm"></p>
@@ -19,7 +19,7 @@ const I=/*INFO*/{},D=/*DADOS*/[],F=[["y","YouTube"]],UN="visualizações",ITEM=[
 const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),nf=x=>x.toLocaleString("pt-BR",{maximumFractionDigits:0}),sem=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const pt=x=>{for(const[d,s]of[[1e9," bi"],[1e6," mi"],[1e3," mil"]])if(x>=d)return(x/d).toLocaleString("pt-BR",{maximumFractionDigits:x/d<10?1:0})+s;return nf(x)},dt=s=>new Date(s).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"});
 let ab=null,NO=[],LI=[],lim=40,al=null;
-const tot=d=>d.d.y,emAlta=()=>false;
+const tot=d=>d.d.y,emAlta=()=>false,vl=d=>pt(tot(d));
 D.forEach((d,i)=>{d.o=i;d.q=sem(d.n+" "+d.h+" "+d.t)});
 /*MAPA*/
 const LK=(u,t)=>`<a href="${e(u)}" target="_blank" rel="noopener noreferrer">${e(t)}</a>`;

@@ -7,7 +7,7 @@ import re
 import statistics
 
 from radar import temas
-from radar.regua import pontos
+from radar.regua import WIKIPEDIA, pontos
 from radar.wikipedia import INTERNA
 
 _PEQUENAS = set("x de da do dos das e no na nos nas em vs a o para com por".split())
@@ -64,6 +64,22 @@ def _relacionados(termos, livres):
     return list(grupos.values())
 
 
+PISO = 100  # acessos: abaixo disso o normal é pequeno demais para comparar
+
+
+def vezes(busca, acessos, normal):
+    """Quantas vezes o assunto está acima do normal dele, somando as duas fontes na mesma régua. None se não dá para saber.
+
+    A busca já vem do Google com o quanto subiu: 1.000% quer dizer que o comum era um onze avos do que é hoje.
+    """
+    hoje, comum = {}, {}
+    if busca and busca[3]:
+        hoje["g"], comum["g"] = pontos(busca[1])["g"], pontos(busca[1])["g"] * 100 / (100 + busca[3])
+    if acessos and normal is not None:
+        hoje["w"], comum["w"] = pontos(0, acessos)["w"], 100 * normal / WIKIPEDIA
+    return sum(hoje.values()) / max(sum(comum.values()), 100 * PISO / WIKIPEDIA) if hoje else None
+
+
 def montar(dia, revisado=()):
     """Devolve (assuntos, avisos). Cada assunto traz os pontos por fonte e de onde eles vieram."""
     termos = {}
@@ -72,7 +88,13 @@ def montar(dia, revisado=()):
             termos[t[0]] = t
     wiki = dia.get("wikipedia", {})
     paginas = {p: v for p, v in wiki.get("paginas", []) if not INTERNA.search(p)}
-    descricao, historico = wiki.get("descricoes", {}), wiki.get("historico", {})
+    descricao, historico = dict(wiki.get("descricoes", {})), wiki.get("historico", {})
+    normal = {**wiki.get("normal", {}), **{p: statistics.median(h) for p, h in historico.items()}}
+    uni = dia.get("universo", {})
+    marcas, semana = uni.get("marcas", {}), {}
+    for p, v, comum, ultimos, desc in uni.get("paginas", []):  # do universo dos interesses, fora das mais lidas do dia
+        if p not in paginas:
+            paginas[p], normal[p], semana[p], descricao[p] = v, comum, ultimos, desc
 
     grupos, avisos = conferir(revisado, termos, paginas)
     livres = set(termos) - {t for g in grupos for t in g["termos"]}
@@ -104,6 +126,7 @@ def montar(dia, revisado=()):
         tema = g.get("tema") or (temas.GOOGLE.get(cat, "Outros") if ts else temas.da_wikipedia(ps[0], desc))
         if tema == "Outros" and ps and not g.get("tema"):
             tema = temas.da_wikipedia(ps[0], desc).replace("Sem tema", "Outros")
+        marca = {i: b for p in reversed(ps) for i, b in marcas.get(p, {}).items()} if tema != temas.ADULTO else {}
         a = {
             "id": g.get("id") or temas.norm(nome), "nome": nome, "curto": g.get("curto") or (nome if len(nome.split(" (")[0]) < 4 else nome.split(" (")[0]), "tema": tema,
             "interesses": g["interesses"] if "interesses" in g else [] if vago else temas.interesses(nome, tema, desc, ts),
@@ -115,7 +138,17 @@ def montar(dia, revisado=()):
         h = next((historico[p] for p in ps if p in historico), None)
         if h:
             a["historico"], a["historico_ate"] = h, wiki["dia"]
-            a["fora"] = h[-1] / max(statistics.median(h), 100)
+        comum = normal.get(ps[0]) if ps else None
+        if comum is not None:
+            a["normal"] = comum
+        x = vezes(termos[ts[0]] if ts else None, acessos, comum)
+        if x is not None:
+            a["fora"] = x
+        a["subiu"] = termos[ts[0]][3] if ts else 0
+        a["interesses"] = a["interesses"] + [i for i in marca if i not in a["interesses"]]
+        a["marca"] = marca
+        # fora das mais lidas: só aparece quando se abre um interesse ou se busca pelo nome
+        a["extra"] = semana[ps[0]] if ps and not ts and all(p in semana for p in ps) else None
         # página que se lê todo dia, data ou lista: fica na lista, mas não é assunto em alta para o mapa
         a["fundo"] = not ts and not g.get("nome") and (a.get("fora", 2) < 2 or bool(re.search(r"^(data|ano|letra do .*)$|\blista\b|wikimedia", desc, re.I)))
         # por onde o mesmo assunto é reconhecido em outro dia; termo vago só vale para ele mesmo

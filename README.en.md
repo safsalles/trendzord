@@ -12,13 +12,19 @@
 
 Clicking a theme brings in more topics and splits the map into subthemes, in shades of the same color:
 
-![Entertainment split into movies, music, TV, books and games](docs/subtemas.png)
+![Arts split into movies, series, books, games, anime, design and visual arts](docs/subtemas.png)
+
+**Em alta** (rising) changes the measure: size becomes how many times the topic exceeded its own normal level.
+
+![Map of rising topics, sized by how far each one is above its normal level](docs/em_alta.png)
 
 ## How to read it
 
 - **100 points = the leader of a typical day.** On Google, that equals 200,000 searches; on Wikipedia, 19,338 views. There is no ceiling: a very strong topic goes above 100, so one day can be compared with another.
 - **Week** is the daily average over the last 7 days. A day when the topic did not show up counts as zero.
-- **"x o normal"** (times the normal level) compares the last day's views with the page's own 60-day median.
+- **Em alta** (rising) separates what is always read from what is growing now. Bubble size is how many times the topic exceeds its own normal level, and only topics at 2x or more are included.
+- **"x o normal"** (times the normal level) uses the same scale for both sources. On Wikipedia, normal is the page's 60-day median. On Google, it comes from the growth Google reports, which is capped at 1,000% (11x).
+- **Interests** sit inside the categories: Vasco and Botafogo (football clubs) under Sports; data analysis and AI under Politics and economy; films, series, books, games, anime, design and visual arts under Arts. Each one splits into parts when opened. For Vasco: squad, former players, coaches, club and matches. Membership comes from Wikipedia categories, and pages outside the day's most read list are included too.
 - Terms and pages about the same topic become a single bubble. The biggest search and the most read page count, and the points from the two sources are added.
 
 ## Limitations
@@ -26,6 +32,7 @@ Clicking a theme brings in more topics and splits the map into subthemes, in sha
 - Google only reports the lower bound of a search range ("more than 100 thousand"), not the exact number.
 - The two scale values came from a sample of days in 2026 and are fixed in `radar/regua.py`. They will be recalculated once the dataset has 30 days.
 - The dataset started on 23/12/2026 (day/month). Until it has 7 days, Week uses the days available and says how many there are.
+- A topic whose normal level is below 100 Wikipedia views (or the equivalent, about 1,000 searches) is compared with that floor, so that something small does not look like an explosion. That is why a small search with 1,000% growth shows less than 11x.
 - Themes and subthemes come from automatic rules, based on the Wikipedia description or the Google category, and are sometimes wrong.
 
 ## YouTube, kept separate
@@ -36,15 +43,16 @@ The dashboard also has a YouTube-only page, with the videos trending right now a
 
 ```
 GitHub Actions, twice a night
-  coletar.py  ->  base/YYYY-MM-DD.json   original numbers from each source
-  montar.py   ->  saida/                 one page per day, published on GitHub Pages
+  coletar.py           ->  base/YYYY-MM-DD.json   original numbers from each source
+  coletar.py universo  ->  the same file          pages related to the interests
+  montar.py            ->  saida/                 one page per day, published on GitHub Pages
 ```
 
 | File | What it does |
 | --- | --- |
 | `coletar.py` | Completes the day's file. Safe to run again: it only fetches what is missing |
 | `montar.py` | Rebuilds every page from the dataset |
-| `radar/` | Sources, scale, themes and day-to-day comparison |
+| `radar/` | Sources, scale, themes, universe of each interest and day-to-day comparison |
 | `assuntos/` | Daily review: name, merged terms and reason with a link. Without it, fixed rules apply |
 | `modelo*.html`, `mapa.js`, `estilo.css` | The page, with no external library |
 
@@ -52,6 +60,7 @@ To run it on your computer (plain Python, nothing to install; `pytest` for the t
 
 ```
 py coletar.py
+py coletar.py universo
 py montar.py
 py -m pytest
 ```

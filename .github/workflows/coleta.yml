@@ -18,7 +18,7 @@ concurrency:
 jobs:
   coletar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 90
     environment: github-pages
     env:
       PYTHONUTF8: "1"
@@ -30,7 +30,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: python coletar.py
-        timeout-minutes: 10 # sobra tempo para guardar o que já veio
+        timeout-minutes: 12 # sobra tempo para guardar o que já veio
+      - name: Universo dos interesses (demora, porque a Wikipédia limita os pedidos por minuto)
+        if: always()
+        continue-on-error: true # é um extra: sem ele o painel sai do mesmo jeito
+        run: python coletar.py universo
+        timeout-minutes: 65
       - name: Guardar o que veio, mesmo se uma fonte falhou
         if: always()
         run: |

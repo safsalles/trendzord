@@ -1,6 +1,8 @@
 """Compara os dias: média da semana, novo, subindo, caindo e dias seguidos."""
 import datetime as dt
 
+from radar.regua import pontos
+
 
 def ligar(dias):
     """Reconhece o mesmo assunto em dias diferentes. `dias` é {data: [assuntos]}. Cada assunto entra uma vez por dia."""
@@ -20,6 +22,10 @@ def ligar(dias):
 
 def total(a):
     return sum(a["pontos"].values()) if a else 0
+
+
+def selo(antes, agora):
+    return "novo" if not antes else "subindo" if agora >= 1.2 * antes else "caindo" if agora <= .8 * antes else ""
 
 
 def resumir(data, dias, fontes):
@@ -51,6 +57,11 @@ def resumir(data, dias, fontes):
             if comparavel and (ontem in g or not vistos & set(hoje["chaves"])):
                 antes, agora = total(g.get(ontem)), total(hoje)
                 r["delta"] = agora - antes
-                r["selo"] = "novo" if not antes else "subindo" if agora >= 1.2 * antes else "caindo" if agora <= .8 * antes else ""
+                r["selo"] = selo(antes, agora)
+        u = r["a"].get("extra")
+        if u and hoje:  # não entra na coleta todo dia, então a comparação sai dos acessos da própria página
+            r["semana"] = pontos(0, sum(u[-quantos["w"]:]) / quantos["w"])
+            r["delta"], r["seguidos"], r["dias"] = total(hoje) - total({"pontos": pontos(0, u[-2])}), 0, 0
+            r["selo"] = selo(u[-2], u[-1]).replace("novo", "")
         saida.append(r)
     return saida

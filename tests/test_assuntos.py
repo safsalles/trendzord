@@ -91,7 +91,7 @@ def test_fora_do_normal_usa_a_mediana_com_piso_de_100():
     ("Fernando Alonso", "automobilista espanhol, bicampeão mundial de Fórmula 1", "Esporte", None),
     ("Elon Musk", "empresário, CEO da Tesla e ex-conselheiro do Presidente dos Estados Unidos", "Economia", None),
     ("Rita Lee", "cantora, compositora, escritora, atriz", "Entretenimento", None),
-    ("Tarsila do Amaral", "pintora brasileira", "Entretenimento", "Artes"),
+    ("Tarsila do Amaral", "pintora brasileira", "Entretenimento", "Artes visuais"),
     ("Vasco Morgado", "empresário teatral português", "Economia", None),
     ("Lista de filmes de maior bilheteria", "artigo de lista da Wikimedia", "Entretenimento", "Filmes"),
     ("Qualquer", "", "Sem tema", None),
